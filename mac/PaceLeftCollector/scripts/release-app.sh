@@ -184,9 +184,10 @@ xcrun stapler staple -q "$APP"
 
 step "Packing and checking the download"
 ZIP="$OUT/PaceLeft.zip"
-ditto -c -k --keepParent "$APP" "$ZIP"
+# Without extended attributes: as "._" files they would break the signature for people who use unzip.
+ditto -c -k --norsrc --noextattr --keepParent "$APP" "$ZIP"
 # Check what people will get, not what went into it.
-ditto -x -k "$ZIP" "$OUT/unpacked"
+unzip -q "$ZIP" -d "$OUT/unpacked"
 check_app "$OUT/unpacked/PaceLeft.app"
 xcrun stapler validate -q "$OUT/unpacked/PaceLeft.app" || fail "the notarization ticket is missing"
 GATEKEEPER=$(spctl --assess --type execute -vv "$OUT/unpacked/PaceLeft.app" 2>&1) || fail "Gatekeeper rejects the app"
