@@ -27,6 +27,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/en.lproj" "$APP/Contents/Resources/ko.lproj"
 cp "$BIN/PaceLeftMenuBar" "$APP/Contents/MacOS/PaceLeftMenuBar"
 cp "$BIN/paceleft-collector" "$APP/Contents/MacOS/paceleft-collector"
+cp ../Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 printf '"CFBundleName" = "PaceLeft";\n' > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
 printf '"CFBundleName" = "PaceLeft";\n' > "$APP/Contents/Resources/ko.lproj/InfoPlist.strings"
 
@@ -39,6 +40,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<key>CFBundleLocalizations</key><array><string>en</string><string>ko</string></array>
 	<key>CFBundleDisplayName</key><string>PaceLeft</string>
 	<key>CFBundleExecutable</key><string>PaceLeftMenuBar</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundleIdentifier</key><string>$PACELEFT_MAC_BUNDLE_ID</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundleName</key><string>PaceLeft</string>

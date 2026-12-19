@@ -138,6 +138,8 @@ check_app() {
   [ "$(/usr/libexec/PlistBuddy -c 'Print :PaceLeftICloudContainer' "$app/Contents/Info.plist")" = "$CONTAINER" ] \
     || fail "Info.plist has the wrong iCloud container"
 
+  [ -f "$app/Contents/Resources/AppIcon.icns" ] || fail "the app has no icon"
+
   # macOS refuses to open an app whose profile doesn't cover its iCloud entitlements.
   local profile="$OUT/profile.plist"
   security cms -D -i "$app/Contents/embedded.provisionprofile" >"$profile" 2>/dev/null \

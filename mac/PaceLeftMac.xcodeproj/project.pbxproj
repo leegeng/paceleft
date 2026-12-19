@@ -12,6 +12,7 @@
 		B2000000000000000000B003 /* CollectorCore in Frameworks */ = {isa = PBXBuildFile; productRef = B2000000000000000000D003 /* CollectorCore */; };
 		B2000000000000000000B004 /* PaceLeftKit in Frameworks */ = {isa = PBXBuildFile; productRef = B2000000000000000000D004 /* PaceLeftKit */; };
 		B2000000000000000000B005 /* paceleft-collector in Embed Collector */ = {isa = PBXBuildFile; fileRef = B2000000000000000000F002 /* paceleft-collector */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		B2000000000000000000B006 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000F009 /* AppIcon.icns */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,6 +48,7 @@
 		B2000000000000000000F006 /* PaceLeftMac-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "PaceLeftMac-Info.plist"; sourceTree = "<group>"; };
 		B2000000000000000000F007 /* PaceLeftMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PaceLeftMac.entitlements; sourceTree = "<group>"; };
 		B2000000000000000000F008 /* PaceLeftMac-iCloud.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PaceLeftMac-iCloud.entitlements"; sourceTree = "<group>"; };
+		B2000000000000000000F009 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = Resources/AppIcon.icns; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -82,6 +84,7 @@
 				B2000000000000000000E001 /* PaceLeftMenuBar */,
 				B2000000000000000000E002 /* paceleft-collector */,
 				B20000000000000000008002 /* Config */,
+				B2000000000000000000F009 /* AppIcon.icns */,
 				B20000000000000000008001 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -208,6 +211,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B2000000000000000000B006 /* AppIcon.icns in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
