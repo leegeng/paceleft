@@ -1,4 +1,4 @@
-// The pace example on the home page. Same rule as the iPhone app: red at 5 points or more ahead.
+// The pace example on the home page. Same rule as the apps: red at 5 points or more ahead.
 (() => {
   const root = document.getElementById("pace");
   const time = document.getElementById("pace-time"), left = document.getElementById("pace-left");

@@ -13,7 +13,7 @@
 ## What it does
 
 - **5-hour and weekly limits** for Claude Code and Codex, and the weekly limit for Grok: percent left and time to reset.
-- **Pace.** A tick on each gauge shows how much would be left now if you spread the limit evenly until the reset. On the iPhone, red means you're ahead of that pace; on the Mac, the color shows how little is left.
+- **Pace.** A tick on each gauge shows how much would be left now if you spread the limit evenly until the reset. Red means you're ahead of that pace.
 - **Work and personal accounts stay apart.** Each account gets its own card, name and history.
 - **iPhone app and widget.** Values travel from your Mac through your own iCloud. You choose which accounts to send and which to show.
 - **No sign-in, no server.** PaceLeft never asks for a password, token or API key. It runs the command-line tools you already use and reads what they report.

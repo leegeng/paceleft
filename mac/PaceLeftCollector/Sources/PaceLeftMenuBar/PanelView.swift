@@ -297,7 +297,7 @@ private struct WindowGauge: View {
         let pace = PaceCalculator.pace(window, now: now)
         VStack(spacing: 3) {
             GaugeRing(fraction: UsagePresentation.remainingFraction(window),
-                      color: UsagePresentation.severity(window).brandColor,
+                      color: UsagePresentation.barSeverity(window, now: now).brandColor,
                       baseline: pace.map { $0.expectedRemainingPercent / 100 }) {
                 VStack(spacing: 0) {
                     Text(UsagePresentation.remainingText(window))
