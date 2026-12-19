@@ -78,3 +78,32 @@ Xcode에서 실행한 빌드는 CloudKit 개발 환경을, 배포 빌드는 운�
 Developer ID 인증서 없이 빌드만 시험하려면 `--rehearse`를 씁니다. 개발용 인증서로 서명하고 아무것도 올리지 않습니다. 이 빌드의 프로파일에는 내 기기 목록이 들어 있으니 다른 사람에게 주지 마세요.
 
 **iPhone 앱도 운영 환경을 써야 합니다.** 내려받은 Mac 앱은 Xcode에서 실행한 iPhone 앱과 연결되지 않습니다. 같은 iCloud 컨테이너로 만든 TestFlight나 App Store 빌드를 쓰세요. 전에 보낸 값은 개발 환경에 남고, Mac이 새 값을 보냅니다.
+
+## iPhone 앱을 TestFlight에 올리기
+
+`testflight.sh`는 iPhone 앱과 위젯을 CloudKit 운영 환경용으로 빌드하고 검사한 뒤 App Store Connect에 올립니다. 그곳에서 빌드를 테스트 그룹에 넣기 전까지는 테스터에게 아무것도 가지 않습니다.
+
+**처음 올리기 전에 한 번**
+
+1. 위의 iCloud 설정을 마치고 CloudKit 스키마를 운영 환경에 배포합니다.
+2. [App Store Connect](https://appstoreconnect.apple.com)에서 앱 → **+** → **신규 앱**을 고릅니다. iOS, 이름, 기본 언어, 내 `PACELEFT_BUNDLE_ID`, 원하는 SKU를 넣습니다. 앱 이름은 App Store 전체에서 겹칠 수 없습니다.
+3. Xcode에 같은 팀으로 로그인되어 있는지 확인합니다. 처음 올릴 때 Xcode가 배포 인증서와 App Store 프로파일을 만듭니다.
+
+**빌드를 올릴 때마다**
+
+1. 새 버전이라면 `ios/Config/Common.xcconfig`의 `MARKETING_VERSION`을 올리고 커밋합니다. 빌드 번호는 업로드할 때 Xcode가 올립니다.
+2. 올리지 않고 빌드와 검사만 합니다. 개발용 인증서를 씁니다.
+
+   ```bash
+   ios/scripts/testflight.sh --rehearse
+   ```
+
+3. 올립니다.
+
+   ```bash
+   ios/scripts/testflight.sh --upload
+   ```
+
+4. Apple의 처리가 끝나면 TestFlight 탭을 엽니다. 내부 테스터(App Store Connect 팀 구성원) 그룹에 빌드를 넣으면 바로 설치할 수 있습니다. 외부 테스터와 공개 링크는 먼저 Apple의 간단한 심사를 받아야 합니다. 빌드는 90일 동안 쓸 수 있습니다.
+
+Mac도 운영 환경을 써야 합니다. 같은 컨테이너로 `release-app.sh`가 만든 Mac 앱을 설치하세요. Xcode에서 실행한 Mac 앱은 TestFlight 빌드와 연결되지 않습니다. TestFlight 앱은 같은 iPhone에 Xcode로 설치한 앱을 대신합니다.

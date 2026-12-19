@@ -78,3 +78,32 @@ It builds and runs, but has no values of yours to show. Tap **See a sample** on 
 To try the build without a Developer ID certificate, use `--rehearse`. It signs with your development certificate and uploads nothing. Don't share that build: its profile lists your devices.
 
 **The iPhone app must use production too.** A downloaded Mac app can't reach an iPhone app run from Xcode. Use an iPhone build from TestFlight or the App Store, made with the same iCloud container. Values sent before stay in the development environment; the Mac sends new ones.
+
+## The iPhone app on TestFlight
+
+`testflight.sh` builds the iPhone app and widget for CloudKit production, checks them and uploads them to App Store Connect. Testers get nothing until you add the build to a group there.
+
+**Once, before the first upload**
+
+1. Finish the iCloud setup above, and deploy the CloudKit schema to production.
+2. In [App Store Connect](https://appstoreconnect.apple.com), choose Apps → **+** → **New App**: iOS, a name, a primary language, your `PACELEFT_BUNDLE_ID` and any SKU. App names are unique across the App Store.
+3. Check that Xcode is signed in to the same team. The first upload lets Xcode create the distribution certificate and App Store profiles.
+
+**For each build**
+
+1. Raise `MARKETING_VERSION` in `ios/Config/Common.xcconfig` for a new version, and commit. Xcode raises the build number on upload.
+2. Build and check without uploading. This uses your development certificate:
+
+   ```bash
+   ios/scripts/testflight.sh --rehearse
+   ```
+
+3. Upload:
+
+   ```bash
+   ios/scripts/testflight.sh --upload
+   ```
+
+4. When Apple has processed the build, open the TestFlight tab. Add it to a group of internal testers (people on your App Store Connect team) to install it right away. External testers and public links need a short review by Apple first. A build lasts 90 days.
+
+The Mac must use production too: install the Mac app made by `release-app.sh` with the same container. A Mac app run from Xcode can't reach a TestFlight build. The TestFlight app replaces one installed from Xcode on the same iPhone.
