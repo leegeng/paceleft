@@ -3,8 +3,8 @@ description: A free, open-source Mac menu bar app, iPhone app and widget that sh
 <section class="hero"><div class="wrap"><div class="copy">
 <h1>Know what’s left of your Claude Code, Codex and Grok limits</h1>
 <p class="lede">PaceLeft shows the percentage left, the time to the next reset, and whether you’re using it up too fast. It sits in your Mac’s menu bar, with an iPhone app and widget.</p>
-<div class="cta"><a class="button" href="https://github.com/leegeng/paceleft">View on GitHub</a><a class="button alt" href="#install">How to install</a></div>
-<p class="small">Free and open source. For now you build it yourself with Xcode. Screens show sample data.</p>
+<div class="cta"><a class="button" href="#install">Download for Mac</a><a class="button alt" href="https://github.com/leegeng/paceleft">View on GitHub</a></div>
+<p class="small">Free and open source. For macOS 14 or later. Screens show sample data.</p>
 </div>
 <div class="screens">
 <picture><source srcset="/assets/iphone-en-dark.webp" media="(prefers-color-scheme: dark)"><img class="phone" src="/assets/iphone-en-light.webp" width="724" height="1140" alt="PaceLeft on iPhone: two Claude accounts and Codex, each with 5-hour and weekly gauges"></picture>
@@ -50,13 +50,15 @@ description: A free, open-source Mac menu bar app, iPhone app and widget that sh
 
 <section class="band" id="install"><div class="wrap split upper"><div>
 <h2>Install on your Mac</h2>
-<p>There is no ready-made download yet. You need macOS 14 or later and Xcode. The Mac app alone doesn’t need an Apple Developer account.</p>
+<p>You need macOS 14 or later. The app is signed and notarized.</p>
+<p><a class="button" href="https://github.com/leegeng/paceleft/releases/latest/download/PaceLeft.zip">Download for Mac</a></p>
+<p>Or build it yourself with Xcode:</p>
 <pre><code>git clone https://github.com/leegeng/paceleft.git
 cd paceleft
 mac/PaceLeftCollector/scripts/build-app.sh</code></pre>
-<p class="muted">To use the iPhone app, you build both apps with your own team. Sending values to it uses iCloud, which needs a paid Apple Developer membership. <a href="https://github.com/leegeng/paceleft/blob/main/docs/build.md">Build guide</a></p>
+<p class="muted">The iPhone app isn’t on the App Store yet, and the downloaded Mac app can’t send to one you build yourself. To use it now, build both apps with your own team. That needs a paid Apple Developer membership. <a href="https://github.com/leegeng/paceleft/blob/main/docs/build.md">Build guide</a></p>
 </div><ol class="steps">
-<li>Move <code>mac/PaceLeftCollector/build/PaceLeft.app</code> to your Applications folder and open it.</li>
+<li>Open the zip, move <code>PaceLeft.app</code> to your Applications folder and open it.</li>
 <li>Codex and Grok appear on their own if <code>codex</code> or <code>grok</code> is installed and signed in.</li>
 <li>For Claude Code, choose <strong>Manage… → Install…</strong> next to <em>Claude Code status line</em>. PaceLeft shows the change first and backs up your settings.</li>
 <li>Claude values arrive after the next reply in a terminal session.</li>

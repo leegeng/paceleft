@@ -37,17 +37,17 @@ None of these sends a model request, so checking doesn't use up your limits. Det
 
 ## Install
 
-There are no prebuilt downloads yet. You need macOS 14 or later and Xcode (developed with Xcode 27.1).
+**[Download PaceLeft for Mac](https://github.com/leegeng/paceleft/releases/latest/download/PaceLeft.zip)** (macOS 14 or later)
 
-**Mac app only**, no Apple Developer account needed:
+Open the zip, move `PaceLeft.app` to `/Applications`, open it, and choose **Manage… → Install…** for *Claude Code status line* to start receiving Claude values. Your current status line keeps running. See [docs/mac-app.md](docs/mac-app.md).
+
+**Build the Mac app yourself** with Xcode (developed with Xcode 27.1), no Apple Developer account needed. The result is `mac/PaceLeftCollector/build/PaceLeft.app`:
 
 ```bash
 mac/PaceLeftCollector/scripts/build-app.sh
 ```
 
-Move `mac/PaceLeftCollector/build/PaceLeft.app` to `/Applications`, open it, and choose **Manage… → Install…** for *Claude Code status line* to start receiving Claude values. Your current status line keeps running. See [docs/mac-app.md](docs/mac-app.md).
-
-**With the iPhone app**, you build both apps in Xcode with your own team. Sending values to the iPhone uses iCloud, which needs a paid Apple Developer membership. See [docs/build.md](docs/build.md).
+**With the iPhone app**, you build both apps in Xcode with your own team, for now. It isn't on the App Store yet, and the downloaded Mac app can't send to one you build yourself. Sending uses iCloud, which needs a paid Apple Developer membership. See [docs/build.md](docs/build.md).
 
 ## Privacy
 

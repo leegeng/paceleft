@@ -3,8 +3,8 @@ description: Claude Code, Codex, Grok 구독 한도가 얼마나 남았고 언�
 <section class="hero"><div class="wrap"><div class="copy">
 <h1>Claude Code, Codex, Grok 한도, 남은 만큼 내 페이스대로</h1>
 <p class="lede">한도가 몇 퍼센트 남았는지, 언제 리셋되는지, 너무 빨리 쓰고 있지는 않은지 보여 줍니다. Mac 메뉴 막대와 iPhone 앱, 위젯에서 확인하세요.</p>
-<div class="cta"><a class="button" href="https://github.com/leegeng/paceleft">GitHub에서 보기</a><a class="button alt" href="#install">설치 방법</a></div>
-<p class="small">무료 오픈소스입니다. 지금은 Xcode로 직접 빌드해야 합니다. 화면은 샘플 데이터입니다.</p>
+<div class="cta"><a class="button" href="#install">Mac용 내려받기</a><a class="button alt" href="https://github.com/leegeng/paceleft">GitHub에서 보기</a></div>
+<p class="small">무료 오픈소스입니다. macOS 14 이상에서 쓸 수 있습니다. 화면은 샘플 데이터입니다.</p>
 </div>
 <div class="screens">
 <picture><source srcset="/assets/iphone-ko-dark.webp" media="(prefers-color-scheme: dark)"><img class="phone" src="/assets/iphone-ko-light.webp" width="724" height="1140" alt="iPhone의 PaceLeft: Claude 계정 두 개와 Codex의 5시간, 주간 게이지"></picture>
@@ -50,13 +50,15 @@ description: Claude Code, Codex, Grok 구독 한도가 얼마나 남았고 언�
 
 <section class="band" id="install"><div class="wrap split upper"><div>
 <h2>Mac에 설치하기</h2>
-<p>아직 바로 내려받을 수 있는 파일은 없습니다. macOS 14 이상과 Xcode가 필요합니다. Mac 앱만 쓸 때는 Apple 개발자 계정이 필요 없습니다.</p>
+<p>macOS 14 이상이 필요합니다. Apple의 공증을 받은 앱입니다.</p>
+<p><a class="button" href="https://github.com/leegeng/paceleft/releases/latest/download/PaceLeft.zip">Mac용 내려받기</a></p>
+<p>Xcode로 직접 빌드할 수도 있습니다.</p>
 <pre><code>git clone https://github.com/leegeng/paceleft.git
 cd paceleft
 mac/PaceLeftCollector/scripts/build-app.sh</code></pre>
-<p class="muted">iPhone 앱까지 쓰려면 두 앱을 내 팀으로 빌드합니다. 값을 보낼 때 iCloud를 쓰므로 유료 Apple Developer 멤버십이 필요합니다. <a href="https://github.com/leegeng/paceleft/blob/main/docs/ko/build.md">빌드 안내</a></p>
+<p class="muted">iPhone 앱은 아직 App Store에 없고, 내려받은 Mac 앱은 직접 빌드한 iPhone 앱으로 값을 보낼 수 없습니다. 지금 iPhone 앱까지 쓰려면 두 앱을 모두 내 팀으로 빌드하세요. 유료 Apple Developer 멤버십이 필요합니다. <a href="https://github.com/leegeng/paceleft/blob/main/docs/ko/build.md">빌드 안내</a></p>
 </div><ol class="steps">
-<li><code>mac/PaceLeftCollector/build/PaceLeft.app</code>을 응용 프로그램 폴더로 옮겨 실행합니다.</li>
+<li>압축을 풀고 <code>PaceLeft.app</code>을 응용 프로그램 폴더로 옮겨 실행합니다.</li>
 <li><code>codex</code>나 <code>grok</code>이 설치되어 있고 로그인한 상태라면 Codex와 Grok은 자동으로 나옵니다.</li>
 <li>Claude Code는 <em>Claude Code 상태 표시줄</em> 옆의 <strong>관리… → 설치…</strong>를 누릅니다. 바뀔 내용을 먼저 보여 주고 설정 파일을 백업합니다.</li>
 <li>터미널에서 다음 답변을 받으면 Claude 값이 들어옵니다.</li>

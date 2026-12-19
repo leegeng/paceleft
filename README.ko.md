@@ -37,17 +37,17 @@
 
 ## 설치
 
-아직 바로 내려받을 수 있는 파일은 없습니다. macOS 14 이상과 Xcode가 필요합니다(Xcode 27.1에서 개발).
+**[Mac용 PaceLeft 내려받기](https://github.com/leegeng/paceleft/releases/latest/download/PaceLeft.zip)** (macOS 14 이상)
 
-**Mac 앱만** 쓸 때는 Apple 개발자 계정이 필요 없습니다.
+압축을 풀고 `PaceLeft.app`을 `/Applications`로 옮겨 실행합니다. *Claude Code 상태 표시줄* 옆의 **관리…** 를 열어 **설치…** 를 누르면 Claude 값이 들어오기 시작합니다. 원래 쓰던 상태 표시줄도 그대로 실행됩니다. [docs/ko/mac-app.md](docs/ko/mac-app.md)를 참고하세요.
+
+**Mac 앱을 직접 빌드**하려면 Xcode가 필요하고(Xcode 27.1에서 개발), Apple 개발자 계정은 없어도 됩니다. 결과물은 `mac/PaceLeftCollector/build/PaceLeft.app`입니다.
 
 ```bash
 mac/PaceLeftCollector/scripts/build-app.sh
 ```
 
-`mac/PaceLeftCollector/build/PaceLeft.app`을 `/Applications`로 옮겨 실행하고, *Claude Code 상태 표시줄* 옆의 **관리…** 를 열어 **설치…** 를 누르면 Claude 값이 들어오기 시작합니다. 원래 쓰던 상태 표시줄도 그대로 실행됩니다. [docs/ko/mac-app.md](docs/ko/mac-app.md)를 참고하세요.
-
-**iPhone 앱까지** 쓰려면 두 앱을 내 팀으로 Xcode에서 빌드합니다. iPhone으로 값을 보낼 때 iCloud를 쓰므로 유료 Apple Developer 멤버십이 필요합니다. [docs/ko/build.md](docs/ko/build.md)를 참고하세요.
+**iPhone 앱까지** 쓰려면 지금은 두 앱을 내 팀으로 Xcode에서 빌드합니다. iPhone 앱은 아직 App Store에 없고, 내려받은 Mac 앱은 직접 빌드한 iPhone 앱으로 값을 보낼 수 없습니다. iPhone으로 값을 보낼 때 iCloud를 쓰므로 유료 Apple Developer 멤버십이 필요합니다. [docs/ko/build.md](docs/ko/build.md)를 참고하세요.
 
 ## 개인정보
 
