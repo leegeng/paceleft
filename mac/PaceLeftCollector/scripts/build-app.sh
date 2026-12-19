@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds PaceLeft.app (menu bar app + bundled collector) into mac/PaceLeftCollector/build/.
-# Signs ad hoc for local use. Distribution needs a Developer ID signature and notarization
+# Signs ad hoc for local use. For a download other people can open, use release-app.sh
 # (docs/build.md).
 #
 #   scripts/build-app.sh            # build/PaceLeft.app

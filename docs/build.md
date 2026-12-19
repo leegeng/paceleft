@@ -10,7 +10,7 @@ You need macOS 14 or later and Xcode. PaceLeft is developed with Xcode 27.1; old
 mac/PaceLeftCollector/scripts/build-app.sh
 ```
 
-The result, `mac/PaceLeftCollector/build/PaceLeft.app`, is signed for use on this Mac only. To give it to someone else you would need a Developer ID signature and notarization, which aren't set up here.
+The result, `mac/PaceLeftCollector/build/PaceLeft.app`, is signed for use on this Mac only. To give the app to other people, see [A download for other people](#a-download-for-other-people).
 
 ## Mac and iPhone apps with iCloud
 
@@ -33,8 +33,48 @@ You need a paid Apple Developer membership, and the same Apple Account signed in
 
 A new container can take around 10 minutes to work. Until then you may see iCloud errors.
 
-Development builds use CloudKit's development environment, and distributed builds use production. The Mac and iPhone must use the same one. Before distributing, deploy the schema to production in the CloudKit console.
+Builds you run from Xcode use CloudKit's development environment, and distributed builds use production. The two don't share data, so the Mac and iPhone must use the same one.
 
 ## iPhone app without iCloud
 
 It builds and runs, but has no values of yours to show. Tap **See a sample** on the empty screen for a look at it.
+
+## A download for other people
+
+`release-app.sh` makes a `PaceLeft.zip` that opens on any Mac with macOS 14 or later. It signs the app and its helper with Developer ID, switches iCloud to production, has Apple notarize the app, and checks the result. It doesn't publish anything.
+
+**Once, before the first release**
+
+1. Finish the iCloud setup above.
+2. Create a Developer ID Application certificate. Only the Account Holder of the team can: in Xcode, open Settings → Apple Accounts, select the team, then Manage Certificates → **+** → Developer ID Application. Keep a backup of the certificate with its private key. Anyone who downloads the app can see the team's name and Team ID in its signature.
+3. Store credentials for the notary service in your keychain. The command asks for your Apple Account, an [app-specific password](https://support.apple.com/102654) and the Team ID:
+
+   ```bash
+   xcrun notarytool store-credentials paceleft-notary
+   ```
+
+4. Deploy the CloudKit schema. Production doesn't create record types on its own, so without this step sending to the iPhone fails.
+   - Send one account to iPhone with a build run from Xcode, so the development schema exists.
+   - In the [CloudKit console](https://icloud.developer.apple.com), choose the container and check that the development schema has the record type `UsageObservation` with an encrypted `payload` field.
+   - Choose **Deploy Schema Changes…** and deploy to production. **Record types and fields can't be removed from production later.**
+
+**For each release**
+
+1. Raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `mac/Config/PaceLeftMac.xcconfig`, and commit.
+2. See what is missing, if anything:
+
+   ```bash
+   mac/PaceLeftCollector/scripts/release-app.sh --check
+   ```
+
+3. Make the download. The first time, let Xcode create the Developer ID provisioning profile by adding `--allow-provisioning-updates`.
+
+   ```bash
+   mac/PaceLeftCollector/scripts/release-app.sh
+   ```
+
+4. Open the app from `mac/PaceLeftCollector/build/release/PaceLeft.zip`, on another Mac if you can, and try it.
+
+To try the build without a Developer ID certificate, use `--rehearse`. It signs with your development certificate and uploads nothing. Don't share that build: its profile lists your devices.
+
+**The iPhone app must use production too.** A downloaded Mac app can't reach an iPhone app run from Xcode. Use an iPhone build from TestFlight or the App Store, made with the same iCloud container. Values sent before stay in the development environment; the Mac sends new ones.
