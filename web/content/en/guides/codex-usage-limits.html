@@ -1,0 +1,23 @@
+title: How to check your Codex usage limits and reset times
+description: See how much of your Codex limits is left with /status, the usage dashboard or the CLI footer, and what to do when you hit a limit.
+<article class="doc">
+<h1>How to check your Codex usage limits</h1>
+<p class="answer">In the Codex CLI, type <code>/status</code> to see what’s left. Outside a session, open the <a href="https://chatgpt.com/codex/settings/usage">usage dashboard</a>, which also shows when your limits reset.</p>
+<h2>Which limits you have</h2>
+<p>It depends on your ChatGPT plan. OpenAI describes five-hour and weekly limits, and says Pro plans currently have no five-hour limit. Local messages and cloud chats share the same allowance, and how fast it goes depends on the model and the task.</p>
+<h2>Keep them in the footer</h2>
+<p>Type <code>/statusline</code> in Codex and turn on the rate limit items. The choice is saved in <code>config.toml</code>, so it stays for later sessions.</p>
+<h2>/status and /usage are different</h2>
+<p><code>/status</code> shows the session and your remaining limits. <code>/usage</code> shows your token activity by day or week, and lets you use a rate-limit reset if you have one.</p>
+<h2>When you hit a limit</h2>
+<ul>
+<li>Check the dashboard for the reset time.</li>
+<li>On Plus and Pro, Codex can go on with credits you already have, and you can buy more without changing plans.</li>
+<li>You can run extra local chats with an API key, charged at API rates.</li>
+</ul>
+<h2>Spend it at an even pace</h2>
+<p>Compare the percentage left with the time left. Three days into a week, an even pace leaves about 57%. <a href="/">See how the pace works</a>.</p>
+<div class="next"><h2>Or leave it to the menu bar</h2>
+<p><a href="/">PaceLeft</a> is a free, open-source Mac app that reads your Codex limits from <code>codex app-server</code> every 5 minutes and shows them next to Claude Code and Grok. It sends no model requests.</p></div>
+<p class="small">Sources: OpenAI’s <a href="https://learn.chatgpt.com/docs/pricing">Codex pricing</a> and <a href="https://learn.chatgpt.com/docs/developer-commands?surface=cli">CLI commands</a>. Checked December 2026.</p>
+</article>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to check your Codex usage limits and reset times</title>
+<meta name="description" content="See how much of your Codex limits is left with /status, the usage dashboard or the CLI footer, and what to do when you hit a limit.">
+<link rel="canonical" href="https://paceleft.tynamics.com/guides/codex-usage-limits/">
+<link rel="alternate" hreflang="en" href="https://paceleft.tynamics.com/guides/codex-usage-limits/">
+<link rel="alternate" hreflang="ko" href="https://paceleft.tynamics.com/ko/guides/codex-usage-limits/">
+<link rel="alternate" hreflang="x-default" href="https://paceleft.tynamics.com/guides/codex-usage-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PaceLeft">
+<meta property="og:title" content="How to check your Codex usage limits and reset times">
+<meta property="og:description" content="See how much of your Codex limits is left with /status, the usage dashboard or the CLI footer, and what to do when you hit a limit.">
+<meta property="og:url" content="https://paceleft.tynamics.com/guides/codex-usage-limits/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://paceleft.tynamics.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141820" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/icon-192.png" alt="" width="30" height="30">PaceLeft</a>
+<nav><a href="/#install">Install</a><a href="/#guides">Guides</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">GitHub</a><a class="lang" href="/ko/guides/codex-usage-limits/" hreflang="ko" lang="ko">한국어</a></nav>
+</div></header>
+<main id="main">
+<article class="doc">
+<h1>How to check your Codex usage limits</h1>
+<p class="answer">In the Codex CLI, type <code>/status</code> to see what’s left. Outside a session, open the <a href="https://chatgpt.com/codex/settings/usage">usage dashboard</a>, which also shows when your limits reset.</p>
+<h2>Which limits you have</h2>
+<p>It depends on your ChatGPT plan. OpenAI describes five-hour and weekly limits, and says Pro plans currently have no five-hour limit. Local messages and cloud chats share the same allowance, and how fast it goes depends on the model and the task.</p>
+<h2>Keep them in the footer</h2>
+<p>Type <code>/statusline</code> in Codex and turn on the rate limit items. The choice is saved in <code>config.toml</code>, so it stays for later sessions.</p>
+<h2>/status and /usage are different</h2>
+<p><code>/status</code> shows the session and your remaining limits. <code>/usage</code> shows your token activity by day or week, and lets you use a rate-limit reset if you have one.</p>
+<h2>When you hit a limit</h2>
+<ul>
+<li>Check the dashboard for the reset time.</li>
+<li>On Plus and Pro, Codex can go on with credits you already have, and you can buy more without changing plans.</li>
+<li>You can run extra local chats with an API key, charged at API rates.</li>
+</ul>
+<h2>Spend it at an even pace</h2>
+<p>Compare the percentage left with the time left. Three days into a week, an even pace leaves about 57%. <a href="/">See how the pace works</a>.</p>
+<div class="next"><h2>Or leave it to the menu bar</h2>
+<p><a href="/">PaceLeft</a> is a free, open-source Mac app that reads your Codex limits from <code>codex app-server</code> every 5 minutes and shows them next to Claude Code and Grok. It sends no model requests.</p></div>
+<p class="small">Sources: OpenAI’s <a href="https://learn.chatgpt.com/docs/pricing">Codex pricing</a> and <a href="https://learn.chatgpt.com/docs/developer-commands?surface=cli">CLI commands</a>. Checked December 2026.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<nav><a href="/privacy/">Privacy</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">Source code</a><a href="https://github.com/leegeng/paceleft/blob/main/LICENSE">MIT License</a><a href="mailto:tynamics.team@gmail.com">tynamics.team@gmail.com</a></nav>
+<p>PaceLeft is an independent project. It isn't affiliated with, endorsed by or sponsored by Anthropic, OpenAI, xAI or Apple. Claude, Claude Code, Codex, ChatGPT, Grok, iPhone, Mac and iCloud are trademarks of their respective owners.</p>
+</div></footer>
+</body>
+</html>

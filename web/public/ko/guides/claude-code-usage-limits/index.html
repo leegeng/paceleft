@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude Code 사용량 확인 방법: 5시간, 주간 한도와 리셋 시각</title>
+<meta name="description" content="Claude Code의 5시간, 주간 한도가 얼마나 남았는지 /usage로 확인하고, 짧은 스크립트로 상태 표시줄에 항상 표시하는 방법입니다.">
+<link rel="canonical" href="https://paceleft.tynamics.com/ko/guides/claude-code-usage-limits/">
+<link rel="alternate" hreflang="en" href="https://paceleft.tynamics.com/guides/claude-code-usage-limits/">
+<link rel="alternate" hreflang="ko" href="https://paceleft.tynamics.com/ko/guides/claude-code-usage-limits/">
+<link rel="alternate" hreflang="x-default" href="https://paceleft.tynamics.com/guides/claude-code-usage-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PaceLeft">
+<meta property="og:title" content="Claude Code 사용량 확인 방법: 5시간, 주간 한도와 리셋 시각">
+<meta property="og:description" content="Claude Code의 5시간, 주간 한도가 얼마나 남았는지 /usage로 확인하고, 짧은 스크립트로 상태 표시줄에 항상 표시하는 방법입니다.">
+<meta property="og:url" content="https://paceleft.tynamics.com/ko/guides/claude-code-usage-limits/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://paceleft.tynamics.com/assets/og-ko.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141820" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/ko/"><img src="/assets/icon-192.png" alt="" width="30" height="30">PaceLeft</a>
+<nav><a href="/ko/#install">설치</a><a href="/ko/#guides">안내</a><a href="/ko/support/">지원</a><a href="https://github.com/leegeng/paceleft">GitHub</a><a class="lang" href="/guides/claude-code-usage-limits/" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<main id="main">
+<article class="doc">
+<h1>Claude Code 사용량 확인하는 방법</h1>
+<p class="answer">Claude Code에서 <code>/usage</code>를 입력하세요. 유료 Claude 플랜이면 플랜 한도가 막대로 나옵니다. 작업하면서 계속 보려면 상태 표시줄에 넣으면 됩니다.</p>
+<h2>한도는 두 가지입니다</h2>
+<p>Claude Code가 상태 표시줄에 알려 주는 한도는 <strong>5시간</strong>과 <strong>주간</strong>(7일) 두 가지입니다. 사용률과 리셋 시각이 따로 있고, 둘 중 하나만 다 써도 작업이 멈출 수 있습니다. 5시간 한도가 새로 시작돼도 주간 한도가 없으면 소용이 없습니다.</p>
+<h2>한 번 확인하기: /usage</h2>
+<p>입력창에서 <code>/usage</code>를 실행합니다. Claude가 답변하는 중에도 됩니다. <code>/cost</code>와 <code>/stats</code>도 같은 화면을 엽니다. 요청이 제한됐다는 문구가 나오면 사용량 조회가 잠시 막힌 것이지, Claude를 못 쓴다는 뜻이 아닙니다.</p>
+<h2>항상 보기: 상태 표시줄</h2>
+<p>Claude Code는 내가 정한 명령을 실행해 그 출력을 입력창 아래에 보여 줍니다. 이때 한도를 JSON으로 넘겨줍니다. 아래 내용을 <code>~/.claude/limits.sh</code>로 저장하세요. <code>jq</code>가 필요합니다.</p>
+<pre><code>#!/bin/sh
+jq -r '.rate_limits // {} |
+  [ (.five_hour | select(.) | "5시간 \(100 - .used_percentage | floor)% 남음, \(.resets_at | strflocaltime("%H:%M")) 리셋"),
+    (.seven_day | select(.) | "주간 \(100 - .used_percentage | floor)% 남음") ] | join(" · ")'</code></pre>
+<p><code>chmod +x ~/.claude/limits.sh</code>로 실행 권한을 주고 <code>~/.claude/settings.json</code>에 아래 내용을 넣습니다. 이미 <code>statusLine</code>이 있으면 이 설정으로 바뀝니다.</p>
+<pre><code>{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/limits.sh"
+  }
+}</code></pre>
+<p>그러면 <code>5시간 76% 남음, 14:20 리셋 · 주간 59% 남음</code>처럼 나옵니다.</p>
+<h2>아무것도 안 나올 때</h2>
+<ul>
+<li>한도는 세션에서 첫 답변을 받은 뒤에 들어옵니다.</li>
+<li>Claude 구독자에게만 나옵니다. API 키로 쓰면 표시할 플랜 한도가 없습니다.</li>
+<li>둘 중 하나가 없을 수 있고, 리셋 시각이 지난 한도는 빠집니다.</li>
+<li>Claude 데스크톱 앱의 Code 탭은 상태 표시줄 명령을 실행하지 않습니다.</li>
+</ul>
+<h2>고르게 나눠 쓰기</h2>
+<p>남은 비율을 남은 시간과 비교해 보세요. 5시간 중 절반이 지났을 때 고르게 썼다면 50%가 남습니다. 30%만 남았다면 잠시 덜 쓰는 편이 좋습니다. <a href="/ko/">예시 게이지로 확인해 보기</a></p>
+<div class="next"><h2>메뉴 막대에서 보기</h2>
+<p><a href="/ko/">PaceLeft</a>는 같은 상태 표시줄 값을 읽어 Codex, Grok과 함께 메뉴 막대에 보여 주는 무료 오픈소스 Mac 앱입니다. 쓰던 상태 표시줄도 그대로 실행됩니다.</p></div>
+<p class="small">출처: Claude Code 공식 문서의 <a href="https://code.claude.com/docs/en/statusline">상태 표시줄</a>, <a href="https://code.claude.com/docs/en/commands">명령어</a>, <a href="https://code.claude.com/docs/en/costs">비용</a>(영어). 2026년 12월 Claude Code 2.1.353 기준입니다.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<nav><a href="/ko/privacy/">개인정보</a><a href="/ko/support/">지원</a><a href="https://github.com/leegeng/paceleft">소스 코드</a><a href="https://github.com/leegeng/paceleft/blob/main/LICENSE">MIT 라이선스</a><a href="mailto:tynamics.team@gmail.com">tynamics.team@gmail.com</a></nav>
+<p>PaceLeft는 독립 프로젝트이며 Anthropic, OpenAI, xAI, Apple과 제휴하거나 이들의 승인, 후원을 받지 않았습니다. Claude, Claude Code, Codex, ChatGPT, Grok, iPhone, Mac, iCloud는 각 소유자의 상표입니다.</p>
+</div></footer>
+</body>
+</html>

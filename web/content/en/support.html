@@ -1,0 +1,18 @@
+title: Support: PaceLeft
+description: Answers to common questions about PaceLeft, from missing Claude values and late widgets to removing the app, and how to report a problem.
+<article class="doc">
+<h1>Support</h1>
+<p>Report a bug or ask a question on <a href="https://github.com/leegeng/paceleft/issues">GitHub</a>, in English or Korean. GitHub issues are public. For anything private, write to <a href="mailto:tynamics.team@gmail.com">tynamics.team@gmail.com</a>. Never send passwords, tokens or API keys.</p>
+<h2>On the Mac</h2>
+<details><summary>Claude doesn’t show, or its value is old</summary><p>Claude values arrive only while you use <code>claude</code> in a terminal, after a reply. The desktop app’s Code tab doesn’t send them. Also check that <em>Claude Code status line</em> says Installed. If another tool took it over, choose Manage… → Install… again to run both.</p></details>
+<details><summary>Codex or Grok doesn’t show</summary><p>Check that <code>codex</code> or <code>grok</code> is installed and signed in on this Mac. They’re read every 5 and 10 minutes.</p></details>
+<details><summary>I moved the app and the status line stopped</summary><p>Claude Code runs a helper inside the app. Choose Manage… → Install… again from the new place.</p></details>
+<details><summary>How do I remove PaceLeft?</summary><p>First choose Manage… → Restore Previous… to get your old status line back, and Delete from iCloud… if you used it. Then delete the app and <code>~/Library/Application Support/PaceLeft</code>.</p></details>
+<h2>On the iPhone</h2>
+<details><summary>The app is empty</summary><p>Turn on Send to iPhone for an account on your Mac, then turn the same account on in the iPhone app’s Settings, under Mac. Both devices need the same Apple Account. A newly created iCloud container can take around 10 minutes to work.</p></details>
+<details><summary>The widget is behind</summary><p>iOS decides when widgets and background refreshes run. Open the app to refresh now, and check that Background App Refresh is on. The time shown is when your Mac read the value.</p></details>
+<details><summary>How do I choose the accounts in a widget?</summary><p>Touch and hold the widget, choose Edit Widget, and pick Account 1 to 4.</p></details>
+<h2>About the numbers</h2>
+<details><summary>What does the tick mean?</summary><p>How much would be left now if you used the limit evenly until the reset. On the iPhone, the gauge turns red when you’re 5 points or more ahead of that. On the Mac, the color follows how little is left: orange at 25% or less and red at 10% or less.</p></details>
+<details><summary>Are the percentages tokens?</summary><p>No. They’re the shares each service reports, and each service counts in its own way.</p></details>
+</article>

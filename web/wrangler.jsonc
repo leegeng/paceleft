@@ -1,0 +1,17 @@
+// Cloudflare Workers static site for https://paceleft.tynamics.com.
+// Workers Builds: root directory "web", no build command (public/ is committed).
+{
+  // The Worker's original name. The custom domains belong to it, so it must not change here.
+  "name": "gaugedeck",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "paceleft.tynamics.com", "custom_domain": true },
+    // The previous address keeps working; its pages name the new one as canonical.
+    { "pattern": "gaugedeck.tynamics.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Codex 사용량 확인 방법: 남은 한도와 리셋 시각</title>
+<meta name="description" content="Codex 한도가 얼마나 남았는지 /status, 사용량 대시보드, CLI 아래쪽 표시줄에서 확인하는 방법과 한도를 다 썼을 때 할 수 있는 일입니다.">
+<link rel="canonical" href="https://paceleft.tynamics.com/ko/guides/codex-usage-limits/">
+<link rel="alternate" hreflang="en" href="https://paceleft.tynamics.com/guides/codex-usage-limits/">
+<link rel="alternate" hreflang="ko" href="https://paceleft.tynamics.com/ko/guides/codex-usage-limits/">
+<link rel="alternate" hreflang="x-default" href="https://paceleft.tynamics.com/guides/codex-usage-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PaceLeft">
+<meta property="og:title" content="Codex 사용량 확인 방법: 남은 한도와 리셋 시각">
+<meta property="og:description" content="Codex 한도가 얼마나 남았는지 /status, 사용량 대시보드, CLI 아래쪽 표시줄에서 확인하는 방법과 한도를 다 썼을 때 할 수 있는 일입니다.">
+<meta property="og:url" content="https://paceleft.tynamics.com/ko/guides/codex-usage-limits/">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://paceleft.tynamics.com/assets/og-ko.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141820" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/ko/"><img src="/assets/icon-192.png" alt="" width="30" height="30">PaceLeft</a>
+<nav><a href="/ko/#install">설치</a><a href="/ko/#guides">안내</a><a href="/ko/support/">지원</a><a href="https://github.com/leegeng/paceleft">GitHub</a><a class="lang" href="/guides/codex-usage-limits/" hreflang="en" lang="en">English</a></nav>
+</div></header>
+<main id="main">
+<article class="doc">
+<h1>Codex 사용량 확인하는 방법</h1>
+<p class="answer">Codex CLI에서 <code>/status</code>를 입력하면 남은 한도가 나옵니다. 세션 밖에서는 <a href="https://chatgpt.com/codex/settings/usage">사용량 대시보드</a>를 여세요. 리셋 시각도 볼 수 있습니다.</p>
+<h2>내게 적용되는 한도</h2>
+<p>ChatGPT 플랜에 따라 다릅니다. OpenAI 문서에는 5시간 한도와 주간 한도가 있고, Pro 플랜에는 현재 5시간 한도가 없다고 나옵니다. 로컬 메시지와 클라우드 대화는 같은 한도를 함께 쓰며, 줄어드는 속도는 모델과 작업에 따라 다릅니다.</p>
+<h2>화면 아래에 계속 표시하기</h2>
+<p>Codex에서 <code>/statusline</code>을 입력하고 한도(rate limits) 항목을 켭니다. <code>config.toml</code>에 저장되므로 다음 세션에도 유지됩니다.</p>
+<h2>/status와 /usage의 차이</h2>
+<p><code>/status</code>는 세션 정보와 남은 한도를 보여 줍니다. <code>/usage</code>는 일별, 주별 토큰 사용 내역을 보여 주고, 한도 리셋권이 있으면 여기서 쓸 수 있습니다.</p>
+<h2>한도를 다 썼을 때</h2>
+<ul>
+<li>대시보드에서 리셋 시각을 확인합니다.</li>
+<li>Plus와 Pro에서는 가지고 있는 크레딧으로 이어서 쓸 수 있고, 플랜을 바꾸지 않고 크레딧을 더 살 수 있습니다.</li>
+<li>API 키로 로컬 대화를 더 할 수 있습니다. API 요금이 따로 나옵니다.</li>
+</ul>
+<h2>고르게 나눠 쓰기</h2>
+<p>남은 비율을 남은 시간과 비교해 보세요. 일주일 중 사흘이 지났을 때 고르게 썼다면 약 57%가 남습니다. <a href="/ko/">페이스 계산 방식 보기</a></p>
+<div class="next"><h2>메뉴 막대에서 보기</h2>
+<p><a href="/ko/">PaceLeft</a>는 <code>codex app-server</code>에서 5분마다 한도를 읽어 Claude Code, Grok과 함께 보여 주는 무료 오픈소스 Mac 앱입니다. 모델 요청은 보내지 않습니다.</p></div>
+<p class="small">출처: OpenAI의 <a href="https://learn.chatgpt.com/docs/pricing">Codex 요금 안내</a>, <a href="https://learn.chatgpt.com/docs/developer-commands?surface=cli">CLI 명령어</a>(영어). 2026년 12월 기준입니다.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<nav><a href="/ko/privacy/">개인정보</a><a href="/ko/support/">지원</a><a href="https://github.com/leegeng/paceleft">소스 코드</a><a href="https://github.com/leegeng/paceleft/blob/main/LICENSE">MIT 라이선스</a><a href="mailto:tynamics.team@gmail.com">tynamics.team@gmail.com</a></nav>
+<p>PaceLeft는 독립 프로젝트이며 Anthropic, OpenAI, xAI, Apple과 제휴하거나 이들의 승인, 후원을 받지 않았습니다. Claude, Claude Code, Codex, ChatGPT, Grok, iPhone, Mac, iCloud는 각 소유자의 상표입니다.</p>
+</div></footer>
+</body>
+</html>

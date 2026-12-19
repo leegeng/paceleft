@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy: PaceLeft</title>
+<meta name="description" content="What PaceLeft stores on your Mac and iPhone, what goes to your own iCloud, and what it never reads.">
+<link rel="canonical" href="https://paceleft.tynamics.com/privacy/">
+<link rel="alternate" hreflang="en" href="https://paceleft.tynamics.com/privacy/">
+<link rel="alternate" hreflang="ko" href="https://paceleft.tynamics.com/ko/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://paceleft.tynamics.com/privacy/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PaceLeft">
+<meta property="og:title" content="Privacy: PaceLeft">
+<meta property="og:description" content="What PaceLeft stores on your Mac and iPhone, what goes to your own iCloud, and what it never reads.">
+<meta property="og:url" content="https://paceleft.tynamics.com/privacy/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://paceleft.tynamics.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141820" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/icon-192.png" alt="" width="30" height="30">PaceLeft</a>
+<nav><a href="/#install">Install</a><a href="/#guides">Guides</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">GitHub</a><a class="lang" href="/ko/privacy/" hreflang="ko" lang="ko">한국어</a></nav>
+</div></header>
+<main id="main">
+<article class="doc"><h1>Privacy</h1>
+<p>PaceLeft has no server, account, analytics, advertising or crash reporting. Its developers receive nothing from your use of it.</p>
+<h2>What is stored on your Mac</h2>
+<p>In <code>~/Library/Application Support/PaceLeft/Collector</code>, readable only by your user:</p>
+<ul><li>Plan name, percent used, reset time and observation time for each limit, with a history.</li><li>For each account, a hash made with a random value that stays on your Mac, and a masked label such as <code>jo***@example.com</code>, with the organization's name in front if there is one.</li><li>Your previous Claude Code status line, and backups of Claude Code's settings file from before each change PaceLeft made. Those backups hold whatever your settings file held.</li></ul>
+<p>PaceLeft doesn't read the CLIs' sign-in files, tokens or cookies, and doesn't store prompts, replies, file paths, costs or full email addresses. Claude Code passes its status line more than the limits; PaceLeft keeps only the limits and hands the rest to your previous status line command, if you had one.</p>
+<h2>What goes to iCloud</h2>
+<p>Nothing, until you turn on <strong>Send to iPhone</strong> for an account. Then the latest values for that account go to your own iCloud private database, in an encrypted field: the values above, the masked account label and hash, your Mac's name and a random id for it. The developers can't read your private database.</p>
+<p>Turning an account off deletes its record. <strong>Delete from iCloud…</strong> deletes everything that Mac put there.</p>
+<h2>What is stored on your iPhone</h2>
+<p>The values you chose to show, their history for up to a year, your account names, and a log of when refreshes ran. The log has no account names or usage values. You can delete the history, cache and log in Settings.</p>
+<h2>Other services</h2>
+<p>The command-line tools PaceLeft runs (<code>codex</code>, <code>grok</code>, <code>claude</code>) contact their own services with their own sign-in, under those companies' privacy policies. Apple runs iCloud.</p>
+<h2>Contact</h2>
+<p><a href="mailto:tynamics.team@gmail.com">tynamics.team@gmail.com</a></p></article>
+</main>
+<footer class="foot"><div class="wrap">
+<nav><a href="/privacy/">Privacy</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">Source code</a><a href="https://github.com/leegeng/paceleft/blob/main/LICENSE">MIT License</a><a href="mailto:tynamics.team@gmail.com">tynamics.team@gmail.com</a></nav>
+<p>PaceLeft is an independent project. It isn't affiliated with, endorsed by or sponsored by Anthropic, OpenAI, xAI or Apple. Claude, Claude Code, Codex, ChatGPT, Grok, iPhone, Mac and iCloud are trademarks of their respective owners.</p>
+</div></footer>
+</body>
+</html>

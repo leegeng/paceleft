@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PaceLeft: see your Claude Code, Codex and Grok usage limits on Mac and iPhone</title>
+<meta name="description" content="A free, open-source Mac menu bar app, iPhone app and widget that shows how much of your Claude Code, Codex and Grok limits are left and when they reset.">
+<link rel="canonical" href="https://paceleft.tynamics.com/">
+<link rel="alternate" hreflang="en" href="https://paceleft.tynamics.com/">
+<link rel="alternate" hreflang="ko" href="https://paceleft.tynamics.com/ko/">
+<link rel="alternate" hreflang="x-default" href="https://paceleft.tynamics.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PaceLeft">
+<meta property="og:title" content="PaceLeft: see your Claude Code, Codex and Grok usage limits on Mac and iPhone">
+<meta property="og:description" content="A free, open-source Mac menu bar app, iPhone app and widget that shows how much of your Claude Code, Codex and Grok limits are left and when they reset.">
+<meta property="og:url" content="https://paceleft.tynamics.com/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://paceleft.tynamics.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "PaceLeft", "description": "A free, open-source Mac menu bar app, iPhone app and widget that shows how much of your Claude Code, Codex and Grok limits are left and when they reset.", "url": "https://paceleft.tynamics.com/", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS 14, iOS 17", "inLanguage": "en", "license": "https://github.com/leegeng/paceleft/blob/main/LICENSE", "sameAs": "https://github.com/leegeng/paceleft", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141820" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/pace.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/icon-192.png" alt="" width="30" height="30">PaceLeft</a>
+<nav><a href="/#install">Install</a><a href="/#guides">Guides</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">GitHub</a><a class="lang" href="/ko/" hreflang="ko" lang="ko">한국어</a></nav>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap"><div class="copy">
+<h1>Know what’s left of your Claude Code, Codex and Grok limits</h1>
+<p class="lede">PaceLeft shows the percentage left, the time to the next reset, and whether you’re using it up too fast. It sits in your Mac’s menu bar, with an iPhone app and widget.</p>
+<div class="cta"><a class="button" href="https://github.com/leegeng/paceleft">View on GitHub</a><a class="button alt" href="#install">How to install</a></div>
+<p class="small">Free and open source. For now you build it yourself with Xcode. Screens show sample data.</p>
+</div>
+<div class="screens">
+<picture><source srcset="/assets/iphone-en-dark.webp" media="(prefers-color-scheme: dark)"><img class="phone" src="/assets/iphone-en-light.webp" width="724" height="1140" alt="PaceLeft on iPhone: two Claude accounts and Codex, each with 5-hour and weekly gauges"></picture>
+<picture><source srcset="/assets/mac-en-dark.webp" media="(prefers-color-scheme: dark)"><img class="mac" src="/assets/mac-en-light.webp" width="680" height="490" alt="PaceLeft on the Mac: a Claude card with 58% of the 5-hour limit and 18% of the weekly limit left"></picture>
+</div>
+</div></section>
+
+<section class="band alt-bg"><div class="wrap split"><div>
+<h2>40% left can be plenty, or not enough</h2>
+<p>It depends on how long you have until the reset. So each gauge has a tick: the amount that would be left now if you spread the limit evenly.</p>
+<p class="muted">Both apps show the tick. On the iPhone, the gauge also turns red when you’re 5 points or more ahead of it. It’s a reference line, not a forecast.</p>
+</div>
+<form id="pace" class="over" data-time="{h}h {m}m" data-over="{left}% left with {h}h {m}m to go. An even pace would leave {even}%, so you’re {diff} points ahead of it." data-even="{left}% left with {h}h {m}m to go. You’re right about at an even pace." data-under="{left}% left with {h}h {m}m to go. An even pace would leave {even}%, so you have {diff} points to spare.">
+<svg viewBox="0 0 120 112" role="img" aria-label="Example gauge with a tick at the even pace"><g fill="none" stroke-width="9" stroke-linecap="round"><path class="back" d="M26.06 93.94A48 48 0 1 1 93.94 93.94" pathLength="100"/><path class="arc" d="M26.06 93.94A48 48 0 1 1 93.94 93.94" pathLength="100" stroke-dasharray="40 200"/></g><path class="tick" d="M98 60h16" stroke-width="3" transform="rotate(297 60 60)"/><text class="value" x="60" y="66" text-anchor="middle">40%</text><text class="unit" x="60" y="82" text-anchor="middle">left</text></svg>
+<div><label for="pace-time"><span>Time to reset</span><output id="pace-time-out" for="pace-time">3h 0m</output></label><input id="pace-time" type="range" min="5" max="300" step="5" value="180">
+<label for="pace-left"><span>Limit left</span><output id="pace-left-out" for="pace-left">40%</output></label><input id="pace-left" type="range" min="0" max="100" value="40"></div>
+<p class="result" aria-live="polite">40% left with 3h 0m to go. An even pace would leave 60%, so you’re 20 points ahead of it.</p>
+</form>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>It asks the tools you already use</h2>
+<p class="muted">PaceLeft reads each limit through the command-line tool installed on your Mac. It sends no model requests, so checking doesn’t use up your limits.</p>
+<table class="sources"><thead><tr><th scope="col">Service</th><th scope="col">Limits</th><th scope="col">Read from</th><th scope="col">When</th></tr></thead><tbody>
+<tr><th scope="row"><span class="dot claude"></span>Claude Code</th><td>5-hour and weekly</td><td>The status line command</td><td>While you use <code>claude</code> in a terminal</td></tr>
+<tr><th scope="row"><span class="dot"></span>Codex</th><td>The limits your plan has, such as 5-hour and weekly</td><td><code>codex app-server</code></td><td>Every 5 minutes</td></tr>
+<tr><th scope="row"><span class="dot grok"></span>Grok</th><td>Weekly</td><td><code>grok usage --json</code></td><td>Every 10 minutes</td></tr>
+</tbody></table>
+<p class="small">The Claude desktop app’s Code tab doesn’t run status line commands, so it doesn’t update the Claude values. Percentages are what each service reports, not token counts. <a href="https://github.com/leegeng/paceleft/blob/main/docs/provider-access.md">How each one is read, and what we don’t know about provider terms</a></p>
+</div></section>
+
+<section class="band alt-bg"><div class="wrap split upper"><div>
+<h2>No sign-in. No PaceLeft server.</h2>
+<p>PaceLeft never asks for a password, token or API key, and doesn’t read the tools’ sign-in files. There are no analytics, ads or crash reports.</p>
+<p>Your usage stays on your Mac. If you turn on sending to the iPhone, it goes through your own iCloud private database.</p>
+<p><a href="/privacy/">Read exactly what is stored</a></p>
+</div><ul class="facts">
+<li><b>Work and personal accounts stay apart</b><span class="muted">Each account has its own card, name and history.</span></li>
+<li><b>You choose what travels</b><span class="muted">Pick which accounts your Mac sends and which your iPhone shows.</span></li>
+<li><b>Home Screen widgets</b><span class="muted">Small and medium, each with its own choice of accounts. iOS decides when they refresh, so they can lag behind your Mac.</span></li>
+<li><b>Your status line keeps running</b><span class="muted">If you already have one in Claude Code, PaceLeft passes its output through.</span></li>
+</ul></div></section>
+
+<section class="band" id="install"><div class="wrap split upper"><div>
+<h2>Install on your Mac</h2>
+<p>There is no ready-made download yet. You need macOS 14 or later and Xcode. The Mac app alone doesn’t need an Apple Developer account.</p>
+<pre><code>git clone https://github.com/leegeng/paceleft.git
+cd paceleft
+mac/PaceLeftCollector/scripts/build-app.sh</code></pre>
+<p class="muted">To use the iPhone app, you build both apps with your own team. Sending values to it uses iCloud, which needs a paid Apple Developer membership. <a href="https://github.com/leegeng/paceleft/blob/main/docs/build.md">Build guide</a></p>
+</div><ol class="steps">
+<li>Move <code>mac/PaceLeftCollector/build/PaceLeft.app</code> to your Applications folder and open it.</li>
+<li>Codex and Grok appear on their own if <code>codex</code> or <code>grok</code> is installed and signed in.</li>
+<li>For Claude Code, choose <strong>Manage… → Install…</strong> next to <em>Claude Code status line</em>. PaceLeft shows the change first and backs up your settings.</li>
+<li>Claude values arrive after the next reply in a terminal session.</li>
+</ol></div></section>
+
+<section class="band alt-bg" id="guides"><div class="wrap">
+<h2>Check your limits without PaceLeft, too</h2>
+<div class="guides">
+<a class="claude" href="/guides/claude-code-usage-limits/"><h3>Claude Code usage limits</h3><p>Use <code>/usage</code>, or put both limits in your status line with a short script.</p></a>
+<a href="/guides/codex-usage-limits/"><h3>Codex usage limits</h3><p>Use <code>/status</code>, the usage dashboard or the footer of the CLI.</p></a>
+<a class="grok" href="/guides/grok-usage-limits/"><h3>Grok usage limits</h3><p>Use <code>grok usage</code> in a terminal, or <code>/usage</code> inside Grok.</p></a>
+</div></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<nav><a href="/privacy/">Privacy</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">Source code</a><a href="https://github.com/leegeng/paceleft/blob/main/LICENSE">MIT License</a><a href="mailto:tynamics.team@gmail.com">tynamics.team@gmail.com</a></nav>
+<p>PaceLeft is an independent project. It isn't affiliated with, endorsed by or sponsored by Anthropic, OpenAI, xAI or Apple. Claude, Claude Code, Codex, ChatGPT, Grok, iPhone, Mac and iCloud are trademarks of their respective owners.</p>
+</div></footer>
+</body>
+</html>

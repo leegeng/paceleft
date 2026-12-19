@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to check your Claude Code usage limits (5-hour and weekly)</title>
+<meta name="description" content="See how much of your Claude Code 5-hour and weekly limits is left with /usage, show both in the status line with a short script, and know when they reset.">
+<link rel="canonical" href="https://paceleft.tynamics.com/guides/claude-code-usage-limits/">
+<link rel="alternate" hreflang="en" href="https://paceleft.tynamics.com/guides/claude-code-usage-limits/">
+<link rel="alternate" hreflang="ko" href="https://paceleft.tynamics.com/ko/guides/claude-code-usage-limits/">
+<link rel="alternate" hreflang="x-default" href="https://paceleft.tynamics.com/guides/claude-code-usage-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PaceLeft">
+<meta property="og:title" content="How to check your Claude Code usage limits (5-hour and weekly)">
+<meta property="og:description" content="See how much of your Claude Code 5-hour and weekly limits is left with /usage, show both in the status line with a short script, and know when they reset.">
+<meta property="og:url" content="https://paceleft.tynamics.com/guides/claude-code-usage-limits/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://paceleft.tynamics.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141820" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/icon-192.png" alt="" width="30" height="30">PaceLeft</a>
+<nav><a href="/#install">Install</a><a href="/#guides">Guides</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">GitHub</a><a class="lang" href="/ko/guides/claude-code-usage-limits/" hreflang="ko" lang="ko">한국어</a></nav>
+</div></header>
+<main id="main">
+<article class="doc">
+<h1>How to check your Claude Code usage limits</h1>
+<p class="answer">Type <code>/usage</code> in Claude Code. On a paid Claude plan it shows bars for your plan limits. To keep them in view while you work, put them in the status line.</p>
+<h2>The two limits</h2>
+<p>Claude Code reports two windows to its status line: a rolling <strong>5-hour</strong> window and a <strong>weekly</strong> (7-day) one. Each has its own percentage and reset time, and running out of either one can stop you. A fresh 5-hour window doesn’t help if the week is used up.</p>
+<h2>Check once: /usage</h2>
+<p>Run <code>/usage</code> at the prompt. It works while Claude is responding. <code>/cost</code> and <code>/stats</code> open the same screen. If it says the request was rate limited, that’s only about fetching the numbers, not about your work with Claude.</p>
+<h2>Always visible: the status line</h2>
+<p>Claude Code can run a command of yours and show its output under the prompt. It passes the limits to that command as JSON. Save this as <code>~/.claude/limits.sh</code>. It needs <code>jq</code>.</p>
+<pre><code>#!/bin/sh
+jq -r '.rate_limits // {} |
+  [ (.five_hour | select(.) | "5h \(100 - .used_percentage | floor)% left, resets \(.resets_at | strflocaltime("%H:%M"))"),
+    (.seven_day | select(.) | "week \(100 - .used_percentage | floor)% left") ] | join(" · ")'</code></pre>
+<p>Make it executable with <code>chmod +x ~/.claude/limits.sh</code>, then add this to <code>~/.claude/settings.json</code>. If you already have a <code>statusLine</code>, this replaces it.</p>
+<pre><code>{
+  "statusLine": {
+    "type": "command",
+    "command": "~/.claude/limits.sh"
+  }
+}</code></pre>
+<p>The line then looks like <code>5h 76% left, resets 14:20 · week 59% left</code>.</p>
+<h2>If nothing shows</h2>
+<ul>
+<li>The limits arrive only after the first reply in a session.</li>
+<li>They’re for Claude subscribers. With an API key there is no plan limit to show.</li>
+<li>Either window can be missing, and Claude Code drops one once its reset time has passed.</li>
+<li>The Claude desktop app’s Code tab doesn’t run status line commands.</li>
+</ul>
+<h2>Spend it at an even pace</h2>
+<p>Compare the percentage left with the time left. Halfway through the 5-hour window, an even pace leaves 50%. If you have 30%, you’ll want a lighter hour. <a href="/">Try it with the example gauge</a>.</p>
+<div class="next"><h2>Or leave it to the menu bar</h2>
+<p><a href="/">PaceLeft</a> is a free, open-source Mac app that reads the same status line values and keeps them in the menu bar, next to Codex and Grok. Your current status line keeps running.</p></div>
+<p class="small">Sources: Claude Code docs on the <a href="https://code.claude.com/docs/en/statusline">status line</a>, <a href="https://code.claude.com/docs/en/commands">commands</a> and <a href="https://code.claude.com/docs/en/costs">costs</a>. Checked December 2026 with Claude Code 2.1.353.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<nav><a href="/privacy/">Privacy</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">Source code</a><a href="https://github.com/leegeng/paceleft/blob/main/LICENSE">MIT License</a><a href="mailto:tynamics.team@gmail.com">tynamics.team@gmail.com</a></nav>
+<p>PaceLeft is an independent project. It isn't affiliated with, endorsed by or sponsored by Anthropic, OpenAI, xAI or Apple. Claude, Claude Code, Codex, ChatGPT, Grok, iPhone, Mac and iCloud are trademarks of their respective owners.</p>
+</div></footer>
+</body>
+</html>

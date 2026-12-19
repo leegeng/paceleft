@@ -1,0 +1,71 @@
+title: PaceLeft: Claude Code, Codex, Grok 남은 사용량을 Mac과 iPhone에서
+description: Claude Code, Codex, Grok 구독 한도가 얼마나 남았고 언제 리셋되는지 보여 주는 무료 오픈소스 Mac 메뉴 막대 앱, iPhone 앱, 위젯입니다.
+<section class="hero"><div class="wrap"><div class="copy">
+<h1>Claude Code, Codex, Grok 한도, 남은 만큼 내 페이스대로</h1>
+<p class="lede">한도가 몇 퍼센트 남았는지, 언제 리셋되는지, 너무 빨리 쓰고 있지는 않은지 보여 줍니다. Mac 메뉴 막대와 iPhone 앱, 위젯에서 확인하세요.</p>
+<div class="cta"><a class="button" href="https://github.com/leegeng/paceleft">GitHub에서 보기</a><a class="button alt" href="#install">설치 방법</a></div>
+<p class="small">무료 오픈소스입니다. 지금은 Xcode로 직접 빌드해야 합니다. 화면은 샘플 데이터입니다.</p>
+</div>
+<div class="screens">
+<picture><source srcset="/assets/iphone-ko-dark.webp" media="(prefers-color-scheme: dark)"><img class="phone" src="/assets/iphone-ko-light.webp" width="724" height="1140" alt="iPhone의 PaceLeft: Claude 계정 두 개와 Codex의 5시간, 주간 게이지"></picture>
+<picture><source srcset="/assets/mac-ko-dark.webp" media="(prefers-color-scheme: dark)"><img class="mac" src="/assets/mac-ko-light.webp" width="680" height="490" alt="Mac의 PaceLeft: 5시간 한도 58%, 주간 한도 18%가 남은 Claude 카드"></picture>
+</div>
+</div></section>
+
+<section class="band alt-bg"><div class="wrap split"><div>
+<h2>40%는 넉넉할 수도, 모자랄 수도 있습니다</h2>
+<p>리셋까지 남은 시간에 따라 다릅니다. 그래서 게이지마다 눈금이 있습니다. 한도를 고르게 나눠 썼다면 지금 남아 있을 양입니다.</p>
+<p class="muted">눈금은 두 앱에 모두 나옵니다. iPhone에서는 고르게 쓸 때보다 5%p 이상 빨리 쓰면 게이지가 빨간색으로 바뀝니다. 기준선일 뿐 예측은 아닙니다.</p>
+</div>
+<form id="pace" class="over" data-time="{h}시간 {m}분" data-over="리셋까지 {h}시간 {m}분, 한도는 {left}% 남았습니다. 고르게 썼다면 {even}%가 남아 있을 때라 {diff}%p 빨리 쓰고 있습니다." data-even="리셋까지 {h}시간 {m}분, 한도는 {left}% 남았습니다. 거의 고르게 쓰고 있습니다." data-under="리셋까지 {h}시간 {m}분, 한도는 {left}% 남았습니다. 고르게 썼다면 {even}%가 남아 있을 때라 {diff}%p 여유가 있습니다.">
+<svg viewBox="0 0 120 112" role="img" aria-label="고르게 쓸 때의 위치에 눈금이 있는 예시 게이지"><g fill="none" stroke-width="9" stroke-linecap="round"><path class="back" d="M26.06 93.94A48 48 0 1 1 93.94 93.94" pathLength="100"/><path class="arc" d="M26.06 93.94A48 48 0 1 1 93.94 93.94" pathLength="100" stroke-dasharray="40 200"/></g><path class="tick" d="M98 60h16" stroke-width="3" transform="rotate(297 60 60)"/><text class="value" x="60" y="66" text-anchor="middle">40%</text><text class="unit" x="60" y="82" text-anchor="middle">남음</text></svg>
+<div><label for="pace-time"><span>리셋까지 남은 시간</span><output id="pace-time-out" for="pace-time">3시간 0분</output></label><input id="pace-time" type="range" min="5" max="300" step="5" value="180">
+<label for="pace-left"><span>남은 한도</span><output id="pace-left-out" for="pace-left">40%</output></label><input id="pace-left" type="range" min="0" max="100" value="40"></div>
+<p class="result" aria-live="polite">리셋까지 3시간 0분, 한도는 40% 남았습니다. 고르게 썼다면 60%가 남아 있을 때라 20%p 빨리 쓰고 있습니다.</p>
+</form>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>이미 쓰고 있는 도구에서 읽습니다</h2>
+<p class="muted">Mac에 설치된 각 서비스의 명령줄 도구로 한도를 읽습니다. 모델 요청을 보내지 않으므로 확인하는 데 한도를 쓰지 않습니다.</p>
+<table class="sources"><thead><tr><th scope="col">서비스</th><th scope="col">한도</th><th scope="col">읽는 곳</th><th scope="col">시점</th></tr></thead><tbody>
+<tr><th scope="row"><span class="dot claude"></span>Claude Code</th><td>5시간, 주간</td><td>상태 표시줄 명령</td><td>터미널에서 <code>claude</code>를 쓰는 동안</td></tr>
+<tr><th scope="row"><span class="dot"></span>Codex</th><td>5시간, 주간 등 플랜에 있는 한도</td><td><code>codex app-server</code></td><td>5분마다</td></tr>
+<tr><th scope="row"><span class="dot grok"></span>Grok</th><td>주간</td><td><code>grok usage --json</code></td><td>10분마다</td></tr>
+</tbody></table>
+<p class="small">Claude 데스크톱 앱의 Code 탭은 상태 표시줄 명령을 실행하지 않아 Claude 값이 갱신되지 않습니다. 퍼센트는 각 서비스가 알려 주는 비율이며 토큰 수가 아닙니다. <a href="https://github.com/leegeng/paceleft/blob/main/docs/provider-access.md">서비스별로 읽는 방법과 약관에서 확인하지 못한 점(영어)</a></p>
+</div></section>
+
+<section class="band alt-bg"><div class="wrap split upper"><div>
+<h2>로그인도, PaceLeft 서버도 없습니다</h2>
+<p>비밀번호, 토큰, API 키를 요구하지 않고 도구의 로그인 파일도 읽지 않습니다. 분석 도구, 광고, 오류 수집도 없습니다.</p>
+<p>사용량은 Mac에 저장됩니다. iPhone으로 보내기를 켜면 내 iCloud 비공개 데이터베이스를 거쳐 갑니다.</p>
+<p><a href="/ko/privacy/">무엇을 저장하는지 보기</a></p>
+</div><ul class="facts">
+<li><b>회사 계정과 개인 계정을 따로</b><span class="muted">계정마다 카드, 이름, 기록이 나뉩니다.</span></li>
+<li><b>보낼 계정은 직접 선택</b><span class="muted">Mac에서 보낼 계정과 iPhone에 표시할 계정을 각각 고릅니다.</span></li>
+<li><b>홈 화면 위젯</b><span class="muted">작은 크기와 중간 크기가 있고, 위젯마다 계정을 고를 수 있습니다. 갱신 시점은 iOS가 정하므로 Mac보다 늦을 수 있습니다.</span></li>
+<li><b>쓰던 상태 표시줄은 그대로</b><span class="muted">Claude Code에 이미 상태 표시줄이 있으면 PaceLeft가 이어서 실행합니다.</span></li>
+</ul></div></section>
+
+<section class="band" id="install"><div class="wrap split upper"><div>
+<h2>Mac에 설치하기</h2>
+<p>아직 바로 내려받을 수 있는 파일은 없습니다. macOS 14 이상과 Xcode가 필요합니다. Mac 앱만 쓸 때는 Apple 개발자 계정이 필요 없습니다.</p>
+<pre><code>git clone https://github.com/leegeng/paceleft.git
+cd paceleft
+mac/PaceLeftCollector/scripts/build-app.sh</code></pre>
+<p class="muted">iPhone 앱까지 쓰려면 두 앱을 내 팀으로 빌드합니다. 값을 보낼 때 iCloud를 쓰므로 유료 Apple Developer 멤버십이 필요합니다. <a href="https://github.com/leegeng/paceleft/blob/main/docs/ko/build.md">빌드 안내</a></p>
+</div><ol class="steps">
+<li><code>mac/PaceLeftCollector/build/PaceLeft.app</code>을 응용 프로그램 폴더로 옮겨 실행합니다.</li>
+<li><code>codex</code>나 <code>grok</code>이 설치되어 있고 로그인한 상태라면 Codex와 Grok은 자동으로 나옵니다.</li>
+<li>Claude Code는 <em>Claude Code 상태 표시줄</em> 옆의 <strong>관리… → 설치…</strong>를 누릅니다. 바뀔 내용을 먼저 보여 주고 설정 파일을 백업합니다.</li>
+<li>터미널에서 다음 답변을 받으면 Claude 값이 들어옵니다.</li>
+</ol></div></section>
+
+<section class="band alt-bg" id="guides"><div class="wrap">
+<h2>PaceLeft 없이 확인하는 방법</h2>
+<div class="guides">
+<a class="claude" href="/ko/guides/claude-code-usage-limits/"><h3>Claude Code 사용량 확인</h3><p><code>/usage</code>로 보거나, 짧은 스크립트로 상태 표시줄에 두 한도를 표시합니다.</p></a>
+<a href="/ko/guides/codex-usage-limits/"><h3>Codex 사용량 확인</h3><p><code>/status</code>, 사용량 대시보드, CLI 아래쪽 표시줄에서 봅니다.</p></a>
+<a class="grok" href="/ko/guides/grok-usage-limits/"><h3>Grok 사용량 확인</h3><p>터미널에서는 <code>grok usage</code>, Grok 안에서는 <code>/usage</code>를 씁니다.</p></a>
+</div></div></section>

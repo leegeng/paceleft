@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to check your Grok usage limit in the terminal</title>
+<meta name="description" content="Run grok usage to see how much of your Grok plan&#x27;s limit is left, get it as JSON for scripts, or use /usage inside the Grok CLI.">
+<link rel="canonical" href="https://paceleft.tynamics.com/guides/grok-usage-limits/">
+<link rel="alternate" hreflang="en" href="https://paceleft.tynamics.com/guides/grok-usage-limits/">
+<link rel="alternate" hreflang="ko" href="https://paceleft.tynamics.com/ko/guides/grok-usage-limits/">
+<link rel="alternate" hreflang="x-default" href="https://paceleft.tynamics.com/guides/grok-usage-limits/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PaceLeft">
+<meta property="og:title" content="How to check your Grok usage limit in the terminal">
+<meta property="og:description" content="Run grok usage to see how much of your Grok plan&#x27;s limit is left, get it as JSON for scripts, or use /usage inside the Grok CLI.">
+<meta property="og:url" content="https://paceleft.tynamics.com/guides/grok-usage-limits/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://paceleft.tynamics.com/assets/og-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2f4f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141820" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" href="/assets/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/assets/icon-192.png" alt="" width="30" height="30">PaceLeft</a>
+<nav><a href="/#install">Install</a><a href="/#guides">Guides</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">GitHub</a><a class="lang" href="/ko/guides/grok-usage-limits/" hreflang="ko" lang="ko">한국어</a></nav>
+</div></header>
+<main id="main">
+<article class="doc">
+<h1>How to check your Grok usage limit</h1>
+<p class="answer">Run <code>grok usage</code> in a terminal. Inside the Grok CLI, type <code>/usage</code>. Both show your plan’s usage.</p>
+<h2>In a script</h2>
+<p>Add <code>--json</code> to get the plan’s limit in a form a script can read:</p>
+<pre><code>grok usage --json</code></pre>
+<p>Run it without a session ID. With one, such as <code>grok usage &lt;session-id&gt;</code>, it prints the tokens and cost of that session instead of your plan’s limit.</p>
+<h2>If it doesn’t work</h2>
+<ul>
+<li><strong>Not signed in:</strong> sign in to the Grok CLI first.</li>
+<li><strong>“can’t show your plan’s usage here yet”:</strong> use <code>/usage</code> inside Grok instead.</li>
+<li><strong>The background service can’t report usage yet:</strong> it’s too old, so update the Grok CLI.</li>
+<li><strong>“Usage limits are managed by your team”:</strong> your organization measures usage itself.</li>
+</ul>
+<h2>Spend it at an even pace</h2>
+<p>For a weekly limit, compare the percentage left with the days left. Three days in, an even pace leaves about 57%. <a href="/">See how the pace works</a>.</p>
+<div class="next"><h2>Or leave it to the menu bar</h2>
+<p><a href="/">PaceLeft</a> is a free, open-source Mac app that runs this command every 10 minutes and shows your weekly limit next to Claude Code and Codex.</p></div>
+<p class="small">Source: the user guide that comes with the Grok CLI. Checked December 2026 with version 2.0.15.</p>
+</article>
+</main>
+<footer class="foot"><div class="wrap">
+<nav><a href="/privacy/">Privacy</a><a href="/support/">Support</a><a href="https://github.com/leegeng/paceleft">Source code</a><a href="https://github.com/leegeng/paceleft/blob/main/LICENSE">MIT License</a><a href="mailto:tynamics.team@gmail.com">tynamics.team@gmail.com</a></nav>
+<p>PaceLeft is an independent project. It isn't affiliated with, endorsed by or sponsored by Anthropic, OpenAI, xAI or Apple. Claude, Claude Code, Codex, ChatGPT, Grok, iPhone, Mac and iCloud are trademarks of their respective owners.</p>
+</div></footer>
+</body>
+</html>

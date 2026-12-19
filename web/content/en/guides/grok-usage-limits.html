@@ -1,0 +1,22 @@
+title: How to check your Grok usage limit in the terminal
+description: Run grok usage to see how much of your Grok plan's limit is left, get it as JSON for scripts, or use /usage inside the Grok CLI.
+<article class="doc">
+<h1>How to check your Grok usage limit</h1>
+<p class="answer">Run <code>grok usage</code> in a terminal. Inside the Grok CLI, type <code>/usage</code>. Both show your plan’s usage.</p>
+<h2>In a script</h2>
+<p>Add <code>--json</code> to get the plan’s limit in a form a script can read:</p>
+<pre><code>grok usage --json</code></pre>
+<p>Run it without a session ID. With one, such as <code>grok usage &lt;session-id&gt;</code>, it prints the tokens and cost of that session instead of your plan’s limit.</p>
+<h2>If it doesn’t work</h2>
+<ul>
+<li><strong>Not signed in:</strong> sign in to the Grok CLI first.</li>
+<li><strong>“can’t show your plan’s usage here yet”:</strong> use <code>/usage</code> inside Grok instead.</li>
+<li><strong>The background service can’t report usage yet:</strong> it’s too old, so update the Grok CLI.</li>
+<li><strong>“Usage limits are managed by your team”:</strong> your organization measures usage itself.</li>
+</ul>
+<h2>Spend it at an even pace</h2>
+<p>For a weekly limit, compare the percentage left with the days left. Three days in, an even pace leaves about 57%. <a href="/">See how the pace works</a>.</p>
+<div class="next"><h2>Or leave it to the menu bar</h2>
+<p><a href="/">PaceLeft</a> is a free, open-source Mac app that runs this command every 10 minutes and shows your weekly limit next to Claude Code and Codex.</p></div>
+<p class="small">Source: the user guide that comes with the Grok CLI. Checked December 2026 with version 2.0.15.</p>
+</article>
