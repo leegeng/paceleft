@@ -2,7 +2,10 @@ import PaceLeftKit
 import SwiftUI
 
 struct DashboardView: View {
+    /// Inside the sample view, which shows its own label and has no settings.
+    var isSample = false
     @Environment(AppModel.self) private var model
+    @State private var showSample = false
 
     var body: some View {
         @Bindable var model = model
@@ -13,11 +16,11 @@ struct DashboardView: View {
                         ContentUnavailableView("Can't Start", systemImage: "exclamationmark.triangle", description: Text(error))
                     }
                     // `-PaceLeftScreenshots` (DEBUG mock only) hides the badge for screenshots.
-                    if model.isMock && !ProcessInfo.processInfo.arguments.contains("-PaceLeftScreenshots") {
-                        StatusBadge(text: String(localized: "MOCK DATA"), tint: Brand.indigo).frame(maxWidth: .infinity, alignment: .leading)
+                    if model.isMock && !isSample && !ProcessInfo.processInfo.arguments.contains("-PaceLeftScreenshots") {
+                        StatusBadge(text: String(localized: "Sample data"), tint: Brand.indigo).frame(maxWidth: .infinity, alignment: .leading)
                     }
                     if !model.hasConnections && model.startupError == nil {
-                        EmptyDashboard { model.showSettings = true }
+                        EmptyDashboard(openSettings: { model.showSettings = true }, openSample: { showSample = true })
                     }
                     ForEach(model.cards, id: \.connection.key) { card in
                         NavigationLink(value: card.connection.key) {
@@ -34,14 +37,17 @@ struct DashboardView: View {
             .refreshable { await model.refresh() }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button { model.showSettings = true } label: { Image(systemName: "gearshape") }
-                        .accessibilityLabel("Settings")
+                    if !isSample {
+                        Button { model.showSettings = true } label: { Image(systemName: "gearshape") }
+                            .accessibilityLabel("Settings")
+                    }
                 }
                 ToolbarItem(placement: .topBarLeading) {
                     if model.isRefreshing { ProgressView() }
                 }
             }
             .sheet(isPresented: $model.showSettings) { SettingsView() }
+            .fullScreenCover(isPresented: $showSample) { SampleView() }
             .alert("Notice", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -105,6 +111,7 @@ struct ProviderCard: View {
 
 private struct EmptyDashboard: View {
     let openSettings: () -> Void
+    let openSample: () -> Void
 
     var body: some View {
         VStack(spacing: 12) {
@@ -114,6 +121,12 @@ private struct EmptyDashboard: View {
             Text("Usage comes from PaceLeft on your Mac, through your own iCloud. Turn on Send to iPhone for an account on your Mac, then choose it here.")
                 .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Button("Choose Accounts", action: openSettings).buttonStyle(.borderedProminent)
+            VStack(spacing: 0) {
+                MacAppLink()
+                Button(action: openSample) {
+                    Text("See a sample").font(.footnote).foregroundStyle(Brand.secondaryText).tapArea()
+                }
+            }
         }
         .padding(.vertical, 40)
     }

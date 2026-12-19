@@ -37,4 +37,4 @@ Development builds use CloudKit's development environment, and distributed build
 
 ## iPhone app without iCloud
 
-It builds and runs, but has nothing to show. For a look at it, run a Debug build with the launch argument `-PaceLeftMock`, which shows sample data.
+It builds and runs, but has no values of yours to show. Tap **See a sample** on the empty screen for a look at it.

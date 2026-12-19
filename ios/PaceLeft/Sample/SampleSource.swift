@@ -1,9 +1,8 @@
-#if DEBUG
 import Foundation
 import PaceLeftKit
 
-/// Made-up values for `-PaceLeftMock` (Debug builds only, labelled MOCK DATA in the app). Stands in
-/// for iCloud, so every screen works without a Mac.
+/// Made-up values for the sample view, and for `-PaceLeftMock` in Debug builds. Stands in for iCloud,
+/// so the screens work without a Mac. Always labelled as sample data.
 struct SampleSource: CompanionSource {
     static let mac = MacSource(deviceId: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, deviceName: "Mac mini")
 
@@ -42,4 +41,3 @@ struct SampleSource: CompanionSource {
         }
     }
 }
-#endif

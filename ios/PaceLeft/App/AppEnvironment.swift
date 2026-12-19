@@ -21,7 +21,7 @@ struct AppEnvironment: Sendable {
 
     static func make() throws -> AppEnvironment {
         #if DEBUG
-        if ProcessInfo.processInfo.arguments.contains("-PaceLeftMock") { return try mock() }
+        if ProcessInfo.processInfo.arguments.contains("-PaceLeftMock") { return try sample() }
         #endif
         let directory = sharedDirectory()
         let historyDir = directory.appendingPathComponent("History", isDirectory: true)
@@ -52,13 +52,13 @@ struct AppEnvironment: Sendable {
         return support
     }
 
-    #if DEBUG
-    /// `-PaceLeftMock`: sample data only, in a temporary folder, never the real stores.
-    private static func mock() throws -> AppEnvironment {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("paceleft-mock-\(UUID().uuidString)")
+    /// Sample data only, in a temporary folder emptied each time, never the real stores.
+    static func sample() throws -> AppEnvironment {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("paceleft-sample", isDirectory: true)
+        try? FileManager.default.removeItem(at: directory)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let env = make(directory: directory, container: try HistorySchema.inMemoryContainer(), companion: SampleSource(), isMock: true)
         try env.connections.save(SampleSource.connections)
         return env
     }
-    #endif
 }

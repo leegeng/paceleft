@@ -37,4 +37,4 @@ mac/PaceLeftCollector/scripts/build-app.sh
 
 ## iCloud 없이 iPhone 앱만
 
-빌드와 실행은 되지만 표시할 값이 없습니다. 화면을 보려면 Debug 빌드를 실행 인자 `-PaceLeftMock`으로 실행하세요. 샘플 데이터가 나옵니다.
+빌드와 실행은 되지만 표시할 내 값이 없습니다. 화면을 보려면 빈 화면에서 **샘플 보기**를 누르세요.

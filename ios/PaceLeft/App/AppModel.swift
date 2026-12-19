@@ -18,7 +18,7 @@ final class AppModel {
     /// Ring (default) or bar, for the app and the widget.
     var chartStyle: ChartStyle = ChartStyle.load(from: AppEnvironment.sharedDefaults()) {
         didSet {
-            guard chartStyle != oldValue else { return }
+            guard chartStyle != oldValue, !isMock else { return }
             chartStyle.save(to: AppEnvironment.sharedDefaults())
             reloadWidgets()
         }
@@ -34,9 +34,17 @@ final class AppModel {
     private var pollTask: Task<Void, Never>?
     private var clockTask: Task<Void, Never>?
 
-    init() {
+    convenience init() {
+        self.init(AppEnvironment.make)
+        RefreshUsageIntent.handler = { [weak self] in await self?.widgetRefresh() }
+    }
+
+    /// For the sample view. Never answers the widget's refresh button.
+    convenience init(sample: Void) { self.init(AppEnvironment.sample) }
+
+    private init(_ make: () throws -> AppEnvironment) {
         do {
-            env = try AppEnvironment.make()
+            env = try make()
             startupError = nil
         } catch {
             env = nil
@@ -44,7 +52,6 @@ final class AppModel {
         }
         reloadConnections()
         loadCache()
-        RefreshUsageIntent.handler = { [weak self] in await self?.widgetRefresh() }
     }
 
     var isMock: Bool { env?.isMock ?? false }

@@ -166,6 +166,7 @@ private struct MacSection: View {
             } else {
                 Text("This build isn't set up for iCloud.").foregroundStyle(.secondary)
             }
+            MacAppLink()
         } header: {
             Text("Mac")
         } footer: {

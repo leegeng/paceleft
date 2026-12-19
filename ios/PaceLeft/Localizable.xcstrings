@@ -304,6 +304,16 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
+          }
+        }
+      }
+    },
     "Color compares your pace with the baseline: green means within it, red means using faster than it. The tick shows how much would be left now if the limit were used evenly until the reset; it is not a forecast." : {
       "localizations" : {
         "ko" : {
@@ -454,6 +464,16 @@
         }
       }
     },
+    "Get PaceLeft for Mac" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac용 PaceLeft 받기"
+          }
+        }
+      }
+    },
     "Hidden from widget" : {
       "localizations" : {
         "ko" : {
@@ -531,16 +551,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "최대 간격"
-          }
-        }
-      }
-    },
-    "MOCK DATA" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "MOCK 데이터"
           }
         }
       }
@@ -829,12 +839,42 @@
         }
       }
     },
+    "Sample data" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "샘플 데이터"
+          }
+        }
+      }
+    },
     "Saved data is from a newer version. Please update the app." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "저장된 데이터가 더 새로운 버전입니다. 앱을 업데이트해 주세요."
+          }
+        }
+      }
+    },
+    "See a sample" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "샘플 보기"
+          }
+        }
+      }
+    },
+    "Send the link to your Mac" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac으로 링크 보내기"
           }
         }
       }
