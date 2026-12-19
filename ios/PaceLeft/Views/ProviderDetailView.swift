@@ -28,6 +28,9 @@ struct ProviderDetailView: View {
                 Section {
                     Label(status, systemImage: state.status == .ok ? "clock" : "exclamationmark.triangle")
                         .foregroundStyle(state.statusTint)
+                    if state.status == .ok, let hint = UsagePresentation.updateHint(state.snapshot, now: model.now) {
+                        Label(hint, systemImage: "terminal").font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
             }
             if !primary.isEmpty {

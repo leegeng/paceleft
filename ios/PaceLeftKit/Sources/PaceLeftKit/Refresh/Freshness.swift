@@ -25,6 +25,9 @@ public struct ProviderFreshness: Sendable, Equatable {
 
 /// Client-side freshness (app and widget re-evaluate with their own clock).
 public enum FreshnessEvaluator {
+    /// A value older than this is shown as stale.
+    public static let freshForSeconds = 900
+
     public static func evaluate(_ state: ProviderState, now: Date, skewTolerance: TimeInterval = 300) -> ProviderFreshness {
         guard let snapshot = state.snapshot else {
             return ProviderFreshness(level: .unavailable, age: nil, windows: [], clockSkew: false)

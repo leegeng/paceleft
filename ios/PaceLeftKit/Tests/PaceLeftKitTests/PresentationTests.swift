@@ -39,6 +39,18 @@ struct PresentationTests {
         #expect(UsagePresentation.usedText(w(nil)) == "—")
     }
 
+    @Test func onlyOldClaudeValuesSayHowToUpdate() {
+        func hint(_ p: Provider, age: TimeInterval, resetIn: TimeInterval = 3600) -> String? {
+            UsagePresentation.updateHint(makeSnapshot(p, fetchedAt: now.addingTimeInterval(-age),
+                                                      reset: now.addingTimeInterval(resetIn)), now: now)
+        }
+        #expect(hint(.claude, age: 60) == nil)
+        #expect(hint(.claude, age: 901) == "터미널에서 Claude Code를 쓰면 갱신됩니다.")
+        #expect(hint(.claude, age: 60, resetIn: -1) != nil)
+        #expect(hint(.codex, age: 90_000) == nil && hint(.grok, age: 90_000) == nil)
+        #expect(UsagePresentation.updateHint(nil, now: now) == nil)
+    }
+
     @Test func timeTexts() {
         #expect(UsagePresentation.resetText(now.addingTimeInterval(2 * 3600 + 13 * 60 + 5), now: now) == "2시간 13분 후 리셋")
         #expect(UsagePresentation.resetText(now.addingTimeInterval(-1), now: now) == "리셋 대기 중")

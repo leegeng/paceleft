@@ -30,14 +30,15 @@ struct SampleSource: CompanionSource {
                                scope: "all", durationSeconds: short ? 18_000 : 604_800, usedPercent: used,
                                remainingPercent: 100 - used, resetsAt: now.addingTimeInterval(reset), isPrimary: true)
         }
-        let values: [(plan: String?, windows: [UsageWindow])] = [
-            (nil, [window(.claude, .shortTerm, 42, 2.25 * hour), window(.claude, .weekly, 81.5, 3 * day)]),
-            (nil, [window(.claude, .shortTerm, 9, 4.5 * hour), window(.claude, .weekly, 37, 4.2 * day)]),
-            ("Plus", [window(.codex, .shortTerm, 18, 4 * hour), window(.codex, .weekly, 55, 5 * day)]),
-            ("SuperGrok", [window(.grok, .weekly, 93, day + 2 * hour)]),
+        // One value is old, to show what that looks like.
+        let values: [(plan: String?, age: TimeInterval, windows: [UsageWindow])] = [
+            (nil, 0, [window(.claude, .shortTerm, 42, 2.25 * hour), window(.claude, .weekly, 81.5, 3 * day)]),
+            (nil, 2 * hour, [window(.claude, .shortTerm, 9, 4.5 * hour), window(.claude, .weekly, 37, 4.2 * day)]),
+            ("Plus", 0, [window(.codex, .shortTerm, 18, 4 * hour), window(.codex, .weekly, 55, 5 * day)]),
+            ("SuperGrok", 0, [window(.grok, .weekly, 93, day + 2 * hour)]),
         ]
         return zip(Self.connections, values).map { c, v in
-            CompanionPayload(source: c.source, provider: c.provider, observationId: UUID(), plan: v.plan, observedAt: now, windows: v.windows)
+            CompanionPayload(source: c.source, provider: c.provider, observationId: UUID(), plan: v.plan, observedAt: now.addingTimeInterval(-v.age), windows: v.windows)
         }
     }
 }

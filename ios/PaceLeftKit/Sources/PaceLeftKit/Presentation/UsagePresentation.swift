@@ -95,6 +95,16 @@ public enum UsagePresentation {
         return "\(base) · \(detail)"
     }
 
+    /// How to get a newer value, for one that is old or past its reset. Only Claude needs it: its
+    /// values arrive while Claude Code runs in a terminal, the others are read on a timer.
+    public static func updateHint(_ snapshot: UsageSnapshot?, now: Date) -> String? {
+        guard let snapshot, snapshot.provider == .claude else { return nil }
+        let old = now.timeIntervalSince(snapshot.fetchedAt) > TimeInterval(FreshnessEvaluator.freshForSeconds)
+        let resetPassed = snapshot.windows.contains { $0.isPrimary && ($0.resetsAt.map { $0 <= now } ?? false) }
+        guard old || resetPassed else { return nil }
+        return L("Use Claude Code in a terminal to update this.", "터미널에서 Claude Code를 쓰면 갱신됩니다.")
+    }
+
     /// Status line for a card. nil when fresh and healthy.
     public static func statusText(_ state: ProviderState, now: Date) -> String? {
         switch state.status {

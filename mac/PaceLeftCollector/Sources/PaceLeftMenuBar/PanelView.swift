@@ -38,13 +38,20 @@ struct PanelContent: View {
         }
     }
 
+    /// For an old Claude value: what brings a new one.
+    private func updateHint(_ item: MenuBarModel.Item) -> String? {
+        guard let hint = UsagePresentation.updateHint(item.snapshot, now: model.now) else { return nil }
+        if case .installed = model.statusLine { return hint }
+        return T("Install the status line hookup below to update this.", "아래에서 상태 표시줄 연결을 설치하면 갱신됩니다.")
+    }
+
     /// A provider's accounts, or one empty card saying how to get values.
     @ViewBuilder private func cards(_ provider: Provider, empty: String) -> some View {
         let items = model.items.filter { $0.provider == provider }
         let newest = items.max { $0.snapshot.fetchedAt < $1.snapshot.fetchedAt }
         ForEach(items) { item in
             ProviderCard(provider: provider, snapshot: item.snapshot, account: item.account?.label, now: model.now,
-                         source: sourceText(item), empty: empty) {
+                         source: sourceText(item), hint: updateHint(item), empty: empty) {
                 HStack(spacing: 8) {
                     // An account not read for a day is probably signed out here.
                     if model.now.timeIntervalSince(item.snapshot.fetchedAt) > 86_400 {
@@ -217,6 +224,7 @@ struct ProviderCard<Accessory: View, Bottom: View>: View {
     let account: String?
     let now: Date
     let source: String
+    var hint: String? = nil
     let empty: String
     @ViewBuilder var accessory: () -> Accessory
     @ViewBuilder var bottom: () -> Bottom
@@ -261,7 +269,12 @@ struct ProviderCard<Accessory: View, Bottom: View>: View {
                         "리셋 시각이 지났습니다 — 새 관측을 기다리는 중"), systemImage: "clock")
                     .foregroundStyle(Brand.amber)
             }
-            Text(source).foregroundStyle(.tertiary)
+            if let hint {
+                Label(hint, systemImage: "terminal").foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text(source).foregroundStyle(.tertiary)
+            }
         }
         .font(.caption)
         .foregroundStyle(.secondary)

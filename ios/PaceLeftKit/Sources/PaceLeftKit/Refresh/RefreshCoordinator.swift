@@ -12,7 +12,7 @@ public actor RefreshCoordinator {
     private let now: @Sendable () -> Date
 
     public init(history: HistoryStore, cache: SnapshotCache, diagnostics: DiagnosticsLog? = nil,
-                freshForSeconds: Int = 900, now: @escaping @Sendable () -> Date = { Date() }) {
+                freshForSeconds: Int = FreshnessEvaluator.freshForSeconds, now: @escaping @Sendable () -> Date = { Date() }) {
         self.history = history
         self.cache = cache
         self.diagnostics = diagnostics

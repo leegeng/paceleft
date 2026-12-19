@@ -93,6 +93,9 @@ struct ProviderCard: View {
             }
             Text("Updated \(UsagePresentation.ageText(state.lastSuccessAt, now: now))")
                 .font(.caption2).foregroundStyle(.tertiary)
+            if state.status == .ok, let hint = UsagePresentation.updateHint(snapshot, now: now) {
+                Label(hint, systemImage: "terminal").font(.caption).foregroundStyle(Brand.secondaryText)
+            }
         }
         .padding()
         .brandCard()

@@ -8,7 +8,7 @@ PaceLeft lives in the menu bar, without a Dock icon. The number there is the low
 
 1. Put `PaceLeft.app` somewhere it will stay, such as `/Applications`, and open it. Claude Code will run a helper inside the app, so moving the app later breaks the status line until you install it again.
 2. **Codex and Grok** appear on their own if `codex` or `grok` is installed and signed in.
-3. **Claude Code** needs one step: choose **Manage…** next to *Claude Code status line*, then **Install…**. PaceLeft shows the exact change before making it. Values arrive after the next reply in a terminal session.
+3. **Claude Code** needs one step: choose **Manage…** next to *Claude Code status line*, then **Install…**. PaceLeft shows the exact change before making it. Values arrive after the next reply in a terminal session. A Claude card older than 15 minutes says how to update it.
 
 ## The Claude Code status line
 

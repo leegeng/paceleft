@@ -160,6 +160,6 @@ public enum HistorySchema {
     }
 
     public static func inMemoryContainer() throws -> ModelContainer {
-        try ModelContainer(for: Schema(models), configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        try ModelContainer(for: Schema(models), configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none))
     }
 }
