@@ -1,0 +1,18 @@
+// PaceLeft for Mac, Xcode build. Shares the git-ignored ios/Config/Local.xcconfig for the
+// team and bundle id. Without a team or iCloud container it still builds, signed to run locally,
+// and "Send to iPhone" stays off. The ad hoc SwiftPM bundle is scripts/build-app.sh.
+
+PACELEFT_TEAM_ID =
+PACELEFT_BUNDLE_ID = com.example.paceleft
+PACELEFT_ICLOUD_CONTAINER =
+PACELEFT_MAC_ENTITLEMENTS = Config/PaceLeftMac.entitlements
+
+#include? "../../ios/Config/Local.xcconfig"
+
+DEVELOPMENT_TEAM = $(PACELEFT_TEAM_ID)
+CODE_SIGN_STYLE = Automatic
+MACOSX_DEPLOYMENT_TARGET = 14.0
+SWIFT_VERSION = 6.0
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+ENABLE_HARDENED_RUNTIME = YES

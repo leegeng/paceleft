@@ -1,0 +1,44 @@
+#if DEBUG
+import Foundation
+import PaceLeftKit
+
+/// Made-up values for `-PaceLeftMock` (Debug builds only, labelled MOCK DATA in the app). Stands in
+/// for iCloud, so every screen works without a Mac.
+struct SampleSource: CompanionSource {
+    static let mac = MacSource(deviceId: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, deviceName: "Mac mini")
+
+    static let connections: [Connection] = [
+        connection(.claude, "a1", "jo***@home.example", String(localized: "Personal"), 0),
+        connection(.claude, "a2", "jo***@work.example", String(localized: "Work"), 1),
+        connection(.codex, "b1", "jo***@home.example", nil, 2),
+        connection(.grok, "c1", "jo***@home.example", nil, 3),
+    ]
+
+    private static func connection(_ provider: Provider, _ account: String, _ label: String, _ alias: String?, _ order: Double) -> Connection {
+        var source = mac
+        source.account = MacAccount(id: account, label: label)
+        var c = Connection(provider: provider, source: source, createdAt: Date(timeIntervalSince1970: order))
+        c.alias = alias
+        return c
+    }
+
+    func fetchAll() async throws(CompanionSyncError) -> [CompanionPayload] {
+        let now = Date(), hour = 3600.0, day = 86_400.0
+        func window(_ p: Provider, _ kind: WindowKind, _ used: Double, _ reset: TimeInterval) -> UsageWindow {
+            let short = kind == .shortTerm
+            return UsageWindow(id: "\(p.rawValue).\(short ? "short" : "weekly").all", label: short ? "5-hour" : "Weekly", kind: kind,
+                               scope: "all", durationSeconds: short ? 18_000 : 604_800, usedPercent: used,
+                               remainingPercent: 100 - used, resetsAt: now.addingTimeInterval(reset), isPrimary: true)
+        }
+        let values: [(plan: String?, windows: [UsageWindow])] = [
+            (nil, [window(.claude, .shortTerm, 42, 2.25 * hour), window(.claude, .weekly, 81.5, 3 * day)]),
+            (nil, [window(.claude, .shortTerm, 9, 4.5 * hour), window(.claude, .weekly, 37, 4.2 * day)]),
+            ("Plus", [window(.codex, .shortTerm, 18, 4 * hour), window(.codex, .weekly, 55, 5 * day)]),
+            ("SuperGrok", [window(.grok, .weekly, 93, day + 2 * hour)]),
+        ]
+        return zip(Self.connections, values).map { c, v in
+            CompanionPayload(source: c.source, provider: c.provider, observationId: UUID(), plan: v.plan, observedAt: now, windows: v.windows)
+        }
+    }
+}
+#endif

@@ -1,0 +1,42 @@
+# Dependencies / build
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+
+# Local config, secrets, personal data
+.env
+.env.*
+config/config.json
+*.sqlite3
+*.sqlite3-*
+*.db
+**/raw/
+**/*.raw.json
+secrets/
+*.pem
+*.p12
+*.mobileprovision
+
+# Scratch (raw provider responses must never be committed)
+scratch/
+tmp/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Xcode
+xcuserdata/
+DerivedData/
+*.xcuserstate
+
+# SwiftPM
+.build/
+.swiftpm/
+Package.resolved
+
+# Personal Xcode signing values
+ios/Config/Local.xcconfig

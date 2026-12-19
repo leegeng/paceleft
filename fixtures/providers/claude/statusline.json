@@ -1,0 +1,19 @@
+{
+  "_fixture": {
+    "source": "Claude Code status line stdin JSON (code.claude.com/docs/en/statusline)",
+    "liveVerified": false,
+    "note": "Documented shape; synthetic values. Fields other than rate_limits are ignored by PaceLeft."
+  },
+  "hook_event_name": "Status",
+  "session_id": "session-synthetic",
+  "transcript_path": "/tmp/synthetic/transcript.jsonl",
+  "cwd": "/tmp/synthetic",
+  "model": { "id": "claude-synthetic", "display_name": "Synthetic" },
+  "workspace": { "current_dir": "/tmp/synthetic", "project_dir": "/tmp/synthetic" },
+  "version": "2.1.340",
+  "cost": { "total_cost_usd": 0.01, "total_duration_ms": 1000 },
+  "rate_limits": {
+    "five_hour": { "used_percentage": 23.5, "resets_at": 1797094800 },
+    "seven_day": { "used_percentage": 41, "resets_at": 1797359760 }
+  }
+}

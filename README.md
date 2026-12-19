@@ -1,0 +1,62 @@
+<img src="docs/brand/PaceLeft_App_Icon.png" width="96" alt="PaceLeft app icon">
+
+# PaceLeft
+
+**Know what's left.** See how much of your Claude Code, Codex and Grok subscription limits remain, when they reset, and whether you're using them faster than an even pace. On your Mac's menu bar, and on your iPhone with a widget.
+
+[한국어](README.ko.md)
+
+<img src="docs/images/iphone.png" width="280" alt="PaceLeft on iPhone with sample data: a personal and a work Claude account, each with 5-hour and weekly gauges">
+
+*Sample data.*
+
+## What it does
+
+- **5-hour and weekly limits** for Claude Code and Codex, and the weekly limit for Grok: percent left and time to reset.
+- **Pace.** A tick on each gauge shows how much would be left now if you spread the limit evenly until the reset. Red means you're ahead of that pace.
+- **Work and personal accounts stay apart.** Each account gets its own card, name and history.
+- **iPhone app and widget.** Values travel from your Mac through your own iCloud. You choose which accounts to send and which to show.
+- **No sign-in, no server.** PaceLeft never asks for a password, token or API key. It runs the command-line tools you already use and reads what they report.
+- English and Korean.
+
+## How it reads usage
+
+| Service | Source on your Mac | When |
+|---|---|---|
+| Claude Code | Its [status line](https://code.claude.com/docs/en/statusline) command | While you use Claude Code in a terminal |
+| Codex | `codex app-server` ([docs](https://learn.chatgpt.com/docs/app-server)) | Every 5 minutes |
+| Grok | `grok usage --json` | Every 10 minutes |
+
+None of these sends a model request, so checking doesn't use up your limits. Details, and what we don't know about each provider's terms, are in [docs/provider-access.md](docs/provider-access.md).
+
+**Good to know**
+
+- The Claude desktop app's Code tab doesn't run status line commands, so Claude values update only while you use the `claude` CLI.
+- The numbers are the percentages each service reports. They aren't token counts.
+- iOS decides when widgets and background refreshes run, so an iPhone widget can lag behind your Mac.
+
+## Install
+
+There are no prebuilt downloads yet. You need macOS 14 or later and Xcode (developed with Xcode 27.1).
+
+**Mac app only**, no Apple Developer account needed:
+
+```bash
+mac/PaceLeftCollector/scripts/build-app.sh
+```
+
+Move `mac/PaceLeftCollector/build/PaceLeft.app` to `/Applications`, open it, and choose **Manage… → Install…** for *Claude Code status line* to start receiving Claude values. Your current status line keeps running. See [docs/mac-app.md](docs/mac-app.md).
+
+**With the iPhone app**, you build both apps in Xcode with your own team. Sending values to the iPhone uses iCloud, which needs a paid Apple Developer membership. See [docs/build.md](docs/build.md).
+
+## Privacy
+
+Usage is stored on your devices, and in your own iCloud if you turn on sending. Nothing goes to us: there is no PaceLeft server, analytics or crash reporting. See [PRIVACY.md](PRIVACY.md).
+
+## Contributing
+
+Bug reports and pull requests are welcome in English or Korean. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+
+## License and trademarks
+
+[MIT](LICENSE). PaceLeft is an independent project. It isn't affiliated with, endorsed by or sponsored by Anthropic, OpenAI, xAI or Apple. Claude, Claude Code, Codex, ChatGPT, Grok, iPhone, Mac and iCloud are trademarks of their respective owners, used here only to say what PaceLeft works with.

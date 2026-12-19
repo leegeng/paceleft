@@ -1,0 +1,11 @@
+// Copy to Local.xcconfig (git-ignored) and fill in for device builds.
+PACELEFT_TEAM_ID = ABCDE12345
+PACELEFT_BUNDLE_ID = com.example.paceleft
+PACELEFT_APP_GROUP = group.com.example.paceleft
+
+// Receiving from the Mac: the iCloud container shared with the Mac app (docs/build.md).
+// Needs a paid Apple Developer account. Set these lines together.
+// PACELEFT_ICLOUD_CONTAINER = iCloud.com.example.paceleft
+// PACELEFT_APP_ENTITLEMENTS = Config/PaceLeft-iCloud.entitlements
+// PACELEFT_WIDGET_ENTITLEMENTS = Config/Widgets-iCloud.entitlements
+// PACELEFT_MAC_ENTITLEMENTS = Config/PaceLeftMac-iCloud.entitlements

@@ -1,0 +1,12 @@
+// Widget extension target. Reads the App Group cache and, when iCloud is set up, the Mac records
+// (display only). Its refresh button runs RefreshUsageIntent in the app process.
+#include "Common.xcconfig"
+
+PRODUCT_NAME = $(TARGET_NAME)
+PRODUCT_BUNDLE_IDENTIFIER = $(PACELEFT_BUNDLE_ID).widgets
+CODE_SIGN_ENTITLEMENTS = $(PACELEFT_WIDGET_ENTITLEMENTS)
+INFOPLIST_FILE = Config/Widgets-Info.plist
+SKIP_INSTALL = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground
+ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor

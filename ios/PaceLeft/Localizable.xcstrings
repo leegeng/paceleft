@@ -1,0 +1,1009 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ %@ remaining" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 잔여 %2$@"
+          }
+        }
+      }
+    },
+    "%lld (%lld succeeded)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld회 (성공 %2$lld)"
+          }
+        }
+      }
+    },
+    "%lld times" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld times"
+                }
+              }
+            }
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld회"
+          }
+        }
+      }
+    },
+    "24 hours" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24시간"
+          }
+        }
+      }
+    },
+    "48 hours" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "48시간"
+          }
+        }
+      }
+    },
+    "7 days" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7일"
+          }
+        }
+      }
+    },
+    "A name that tells accounts of the same service apart. Leave it empty to show only the service name." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "같은 서비스의 계정을 구분하는 이름입니다. 비워 두면 서비스 이름만 표시합니다."
+          }
+        }
+      }
+    },
+    "A record of refresh results kept only on this device. It contains no account names or usage values. iOS decides when and how often background runs happen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로고침 결과를 이 기기에만 남긴 기록입니다. 계정 이름과 사용량 값은 들어 있지 않습니다. 백그라운드 실행 시점과 횟수는 iOS가 정합니다."
+          }
+        }
+      }
+    },
+    "About" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "안내"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정"
+          }
+        }
+      }
+    },
+    "Account turned off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "꺼진 계정"
+          }
+        }
+      }
+    },
+    "Account unknown" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 확인 안 됨"
+          }
+        }
+      }
+    },
+    "Accounts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정"
+          }
+        }
+      }
+    },
+    "Alias" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "별칭"
+          }
+        }
+      }
+    },
+    "Alias (e.g. Work, Personal)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "별칭 (예: 회사, 개인)"
+          }
+        }
+      }
+    },
+    "Applies to the app and widgets." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱과 위젯에 함께 적용됩니다."
+          }
+        }
+      }
+    },
+    "Background Refresh" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백그라운드 갱신"
+          }
+        }
+      }
+    },
+    "Bar" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "막대"
+          }
+        }
+      }
+    },
+    "Breakdown" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세부 내역"
+          }
+        }
+      }
+    },
+    "Cache cleared. It refills on the next refresh." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캐시를 삭제했습니다. 다음 조회 때 다시 채워집니다."
+          }
+        }
+      }
+    },
+    "Can't Start" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시작할 수 없음"
+          }
+        }
+      }
+    },
+    "Can't open storage. Please restart the app." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장소를 열 수 없습니다. 앱을 다시 실행해 주세요."
+          }
+        }
+      }
+    },
+    "Chart Style" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프 모양"
+          }
+        }
+      }
+    },
+    "Choose Accounts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 고르기"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지우기"
+          }
+        }
+      }
+    },
+    "Clear Cache" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캐시 삭제"
+          }
+        }
+      }
+    },
+    "Clear Diagnostics" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진단 기록 지우기"
+          }
+        }
+      }
+    },
+    "Clear diagnostics?" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진단 기록을 지울까요?"
+          }
+        }
+      }
+    },
+    "Color compares your pace with the baseline: green means within it, red means using faster than it. The tick shows how much would be left now if the limit were used evenly until the reset; it is not a forecast." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색은 기준선과 비교한 사용 속도입니다. 초록은 기준선 이내, 빨강은 기준선보다 빨리 쓰고 있다는 뜻입니다. 눈금은 리셋까지 한도를 고르게 쓴다면 지금 남아 있어야 할 양이고, 예측이 아닙니다."
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사했습니다"
+          }
+        }
+      }
+    },
+    "Copy Summary Text" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "요약 텍스트 복사"
+          }
+        }
+      }
+    },
+    "Couldn't delete history." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록을 삭제하지 못했습니다."
+          }
+        }
+      }
+    },
+    "Couldn't read iCloud. Check that you're signed in and online." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud를 읽지 못했습니다. iCloud 로그인과 네트워크를 확인하세요."
+          }
+        }
+      }
+    },
+    "Couldn't read the cache." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "캐시를 읽지 못했습니다."
+          }
+        }
+      }
+    },
+    "Couldn't save the account list." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정 목록을 저장하지 못했습니다."
+          }
+        }
+      }
+    },
+    "Data" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터"
+          }
+        }
+      }
+    },
+    "Delete History" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록 삭제"
+          }
+        }
+      }
+    },
+    "Delete Usage History" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용량 기록 삭제"
+          }
+        }
+      }
+    },
+    "Delete all usage history?" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 사용량 기록을 삭제할까요?"
+          }
+        }
+      }
+    },
+    "Diagnostics" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "진단"
+          }
+        }
+      }
+    },
+    "Display" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
+          }
+        }
+      }
+    },
+    "Each item's share of the primary limit. These are not separate limits, so they don't add up." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대표 한도 중 각 항목이 쓴 비율입니다. 별도 한도가 아니므로 서로 더하지 않습니다."
+          }
+        }
+      }
+    },
+    "Hidden from widget" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위젯에서 숨김"
+          }
+        }
+      }
+    },
+    "History deleted." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록을 삭제했습니다."
+          }
+        }
+      }
+    },
+    "Info" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정보"
+          }
+        }
+      }
+    },
+    "Know what's left." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남은 만큼, 내 페이스대로."
+          }
+        }
+      }
+    },
+    "Last Attempt" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 시도"
+          }
+        }
+      }
+    },
+    "Last Run" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 실행"
+          }
+        }
+      }
+    },
+    "Last Success" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 성공"
+          }
+        }
+      }
+    },
+    "Longest Gap" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최대 간격"
+          }
+        }
+      }
+    },
+    "MOCK DATA" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MOCK 데이터"
+          }
+        }
+      }
+    },
+    "Mac" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac"
+          }
+        }
+      }
+    },
+    "Mac Stopped Sending" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac이 보내기를 멈춤"
+          }
+        }
+      }
+    },
+    "No accounts yet" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 계정이 없습니다"
+          }
+        }
+      }
+    },
+    "No data" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "데이터 없음"
+          }
+        }
+      }
+    },
+    "No primary limits to show." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시할 대표 한도가 없습니다."
+          }
+        }
+      }
+    },
+    "No successful refresh yet." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 성공한 조회가 없습니다."
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
+          }
+        }
+      }
+    },
+    "Not being sent" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내지 않음"
+          }
+        }
+      }
+    },
+    "Nothing from a Mac yet. In PaceLeft on your Mac, turn on Send to iPhone for an account." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 Mac에서 받은 값이 없습니다. Mac의 PaceLeft에서 계정마다 'iPhone으로 보내기'를 켜세요."
+          }
+        }
+      }
+    },
+    "Notice" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "알림"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
+          }
+        }
+      }
+    },
+    "Other Errors" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타 오류"
+          }
+        }
+      }
+    },
+    "Other Limits" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타 한도"
+          }
+        }
+      }
+    },
+    "PaceLeft never asks for a password or token. Your Mac reads usage from each provider's own command-line tool." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PaceLeft는 비밀번호나 토큰을 요구하지 않습니다. Mac이 각 서비스의 자체 명령줄 도구에서 사용량을 읽습니다."
+          }
+        }
+      }
+    },
+    "Percentages are quota shares reported by the provider, not token counts." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퍼센트는 제공자가 알려준 할당량 비율이며 토큰 수가 아닙니다."
+          }
+        }
+      }
+    },
+    "Percentages are quota shares reported by the provider, not token counts. Values don't change after the reset time until the next refresh." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "퍼센트는 제공자가 알려준 할당량 비율이며 토큰 수가 아닙니다. 리셋 시각이 지나도 새로 조회하기 전까지 값은 바뀌지 않습니다."
+          }
+        }
+      }
+    },
+    "Period" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기간"
+          }
+        }
+      }
+    },
+    "Personal" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개인"
+          }
+        }
+      }
+    },
+    "Plan" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "플랜"
+          }
+        }
+      }
+    },
+    "Primary Limits" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "주요 한도"
+          }
+        }
+      }
+    },
+    "Provider Timestamp" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제공자 기준 시각"
+          }
+        }
+      }
+    },
+    "Reads the latest usage for your accounts." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정의 최신 사용량을 읽습니다."
+          }
+        }
+      }
+    },
+    "Refresh Now" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 새로고침"
+          }
+        }
+      }
+    },
+    "Refresh Usage" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용량 새로고침"
+          }
+        }
+      }
+    },
+    "Refreshes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "조회"
+          }
+        }
+      }
+    },
+    "Resets %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "리셋 %@"
+          }
+        }
+      }
+    },
+    "Ring" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원형"
+          }
+        }
+      }
+    },
+    "Runs" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행"
+          }
+        }
+      }
+    },
+    "Saved data is from a newer version. Please update the app." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장된 데이터가 더 새로운 버전입니다. 앱을 업데이트해 주세요."
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정"
+          }
+        }
+      }
+    },
+    "Show in Widget" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위젯에 표시"
+          }
+        }
+      }
+    },
+    "Shows the usage that PaceLeft on your Mac reads from Claude Code, Codex and Grok. Turn on the accounts you want on this iPhone. Only usage percentages, reset times, plan names, the Mac's name and a masked account name travel, through your own iCloud. No sign-in data leaves your Mac." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac의 PaceLeft가 Claude Code, Codex, Grok에서 읽은 사용량입니다. 이 iPhone에서 볼 계정만 켜세요. 사용률·리셋 시각·플랜 이름·Mac 이름·가린 계정 이름만 내 iCloud를 거쳐 옵니다. 로그인 정보는 Mac 밖으로 나가지 않습니다."
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상태"
+          }
+        }
+      }
+    },
+    "Stopped by Timeout" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시간 초과로 중단"
+          }
+        }
+      }
+    },
+    "This build isn't set up for iCloud." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 빌드는 iCloud가 설정되지 않았습니다."
+          }
+        }
+      }
+    },
+    "This can't be undone. Your accounts stay turned on." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌릴 수 없습니다. 계정은 켜진 상태로 남습니다."
+          }
+        }
+      }
+    },
+    "To stop showing this account, turn it off under Settings → Mac." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 계정을 그만 보려면 설정 → Mac에서 끄세요."
+          }
+        }
+      }
+    },
+    "Updated %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트 %@"
+          }
+        }
+      }
+    },
+    "Usage comes from PaceLeft on your Mac, through your own iCloud. Turn on Send to iPhone for an account on your Mac, then choose it here." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용량은 Mac의 PaceLeft에서 내 iCloud를 거쳐 옵니다. Mac에서 계정의 'iPhone으로 보내기'를 켠 뒤 여기에서 고르세요."
+          }
+        }
+      }
+    },
+    "Usage history is kept only on this device." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용량 기록은 이 기기에만 저장합니다."
+          }
+        }
+      }
+    },
+    "While the app is open it refreshes about every 5 minutes. iOS does not guarantee background refresh." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱이 열려 있는 동안 약 5분마다 조회합니다. 백그라운드 갱신은 iOS가 보장하지 않습니다."
+          }
+        }
+      }
+    },
+    "Widgets show up to the first 4 accounts set to show, unless a widget picks its own accounts in Edit Widget." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위젯에는 표시하도록 둔 계정 중 앞의 4개까지 나옵니다."
+          }
+        }
+      }
+    },
+    "Work" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "회사"
+          }
+        }
+      }
+    },
+    "iCloud Unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 사용 불가"
+          }
+        }
+      }
+    },
+    "left" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "남음"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

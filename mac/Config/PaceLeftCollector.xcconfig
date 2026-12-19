@@ -1,0 +1,5 @@
+#include "PaceLeftMac.xcconfig"
+
+PRODUCT_NAME = paceleft-collector
+PRODUCT_BUNDLE_IDENTIFIER = $(PACELEFT_BUNDLE_ID).mac.collector
+SKIP_INSTALL = YES

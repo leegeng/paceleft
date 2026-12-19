@@ -1,0 +1,39 @@
+{
+  "_fixture": {
+    "source": "codex app-server JSON-RPC account/rateLimits/read (codex-cli 0.177.3)",
+    "liveVerified": true,
+    "capturedAt": "2026-12-12T21:21:19Z",
+    "note": "Live shape; synthetic values."
+  },
+  "rateLimits": {
+    "limitId": "codex",
+    "limitName": null,
+    "normalModelSlug": null,
+    "primary": {
+      "usedPercent": 28,
+      "windowDurationMins": 300,
+      "resetsAt": 1797094800
+    },
+    "secondary": {
+      "usedPercent": 66,
+      "windowDurationMins": 10080,
+      "resetsAt": 1797359760
+    },
+    "credits": {
+      "hasCredits": false,
+      "unlimited": false,
+      "balance": "0"
+    },
+    "individualLimit": null,
+    "spendControlReached": false,
+    "planType": "plus",
+    "rateLimitReachedType": null
+  },
+  "ordinaryUsageAllowed": true,
+  "rateLimitResetCredits": {
+    "availableCount": 0,
+    "credits": null
+  },
+  "accountId": "acct-synthetic",
+  "rateLimitUpsell": null
+}

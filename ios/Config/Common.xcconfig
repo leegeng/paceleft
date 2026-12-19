@@ -1,0 +1,28 @@
+// Settings shared by the app and the widget extension.
+// Personal values (Team ID, unique bundle id, App Group) go in Local.xcconfig, which is not committed.
+
+PACELEFT_TEAM_ID =
+PACELEFT_BUNDLE_ID = com.example.paceleft
+PACELEFT_APP_GROUP = group.com.example.paceleft
+
+// Receiving from the Mac. Empty: the app has no iCloud entitlement and never touches CloudKit.
+// To turn it on, set all three in Local.xcconfig (see Local.xcconfig.example).
+PACELEFT_ICLOUD_CONTAINER =
+PACELEFT_APP_ENTITLEMENTS = Config/PaceLeft.entitlements
+PACELEFT_WIDGET_ENTITLEMENTS = Config/Widgets.entitlements
+
+#include? "Local.xcconfig"
+
+DEVELOPMENT_TEAM = $(PACELEFT_TEAM_ID)
+CODE_SIGN_STYLE = Automatic
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_CFBundleDisplayName = PaceLeft
+TARGETED_DEVICE_FAMILY = 1
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+SWIFT_VERSION = 6.0
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+// No encryption of its own: exempt from export documentation.
+INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
+SWIFT_EMIT_LOC_STRINGS = YES
+ENABLE_PREVIEWS = YES

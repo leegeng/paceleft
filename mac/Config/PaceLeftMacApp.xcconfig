@@ -1,0 +1,11 @@
+#include "PaceLeftMac.xcconfig"
+
+PRODUCT_NAME = PaceLeft
+PRODUCT_BUNDLE_IDENTIFIER = $(PACELEFT_BUNDLE_ID).mac
+CODE_SIGN_ENTITLEMENTS = $(PACELEFT_MAC_ENTITLEMENTS)
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_FILE = Config/PaceLeftMac-Info.plist
+INFOPLIST_KEY_CFBundleDisplayName = PaceLeft
+INFOPLIST_KEY_LSUIElement = YES
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.utilities
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks
