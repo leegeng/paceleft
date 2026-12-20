@@ -22,6 +22,8 @@ swift test --package-path ios/PaceLeftKit
 swift test --package-path mac/PaceLeftCollector
 ```
 
+GitHub runs both on every pull request, and builds the iPhone app and widget.
+
 To look at the iPhone app without a Mac or iCloud, tap **See a sample** on the empty screen. A Debug build with the launch argument `-PaceLeftMock` uses the same data for the whole app, settings included.
 
 To draw the Mac panel and status line window as images, build the package and run:
