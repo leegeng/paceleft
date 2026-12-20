@@ -39,7 +39,7 @@ struct PresentationTests {
         #expect(UsagePresentation.usedText(w(nil)) == "—")
     }
 
-    @Test func onlyOldClaudeValuesSayHowToUpdate() {
+    @Test func oldValuesSayHowToUpdate() {
         func hint(_ p: Provider, age: TimeInterval, resetIn: TimeInterval = 3600) -> String? {
             UsagePresentation.updateHint(makeSnapshot(p, fetchedAt: now.addingTimeInterval(-age),
                                                       reset: now.addingTimeInterval(resetIn)), now: now)
@@ -47,7 +47,10 @@ struct PresentationTests {
         #expect(hint(.claude, age: 60) == nil)
         #expect(hint(.claude, age: 901) == "터미널에서 Claude Code를 쓰면 갱신됩니다.")
         #expect(hint(.claude, age: 60, resetIn: -1) != nil)
-        #expect(hint(.codex, age: 90_000) == nil && hint(.grok, age: 90_000) == nil)
+        for p in [Provider.codex, .grok] {
+            #expect(hint(p, age: 901) == "Mac에서 새 값이 오지 않았습니다. Mac의 PaceLeft를 확인하세요.")
+            #expect(hint(p, age: 60, resetIn: -1) == nil) // the next timed read brings it
+        }
         #expect(UsagePresentation.updateHint(nil, now: now) == nil)
     }
 

@@ -95,11 +95,16 @@ public enum UsagePresentation {
         return "\(base) · \(detail)"
     }
 
-    /// How to get a newer value, for one that is old or past its reset. Only Claude needs it: its
-    /// values arrive while Claude Code runs in a terminal, the others are read on a timer.
+    /// How to get a newer value, for one that is old or past its reset. Claude's values arrive while
+    /// Claude Code runs in a terminal. The Mac reads the others on a timer, so an old one means
+    /// the Mac is off or its reads fail; the iPhone can't tell which.
     public static func updateHint(_ snapshot: UsageSnapshot?, now: Date) -> String? {
-        guard let snapshot, snapshot.provider == .claude else { return nil }
-        let old = now.timeIntervalSince(snapshot.fetchedAt) > TimeInterval(FreshnessEvaluator.freshForSeconds)
+        guard let snapshot else { return nil }
+        let old = FreshnessEvaluator.isOld(snapshot.fetchedAt, now: now)
+        guard snapshot.provider == .claude else {
+            return old ? L("No newer value from your Mac. Check PaceLeft there.",
+                           "Mac에서 새 값이 오지 않았습니다. Mac의 PaceLeft를 확인하세요.") : nil
+        }
         let resetPassed = snapshot.windows.contains { $0.isPrimary && ($0.resetsAt.map { $0 <= now } ?? false) }
         guard old || resetPassed else { return nil }
         return L("Use Claude Code in a terminal to update this.", "터미널에서 Claude Code를 쓰면 갱신됩니다.")

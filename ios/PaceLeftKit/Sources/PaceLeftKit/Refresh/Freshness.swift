@@ -28,6 +28,11 @@ public enum FreshnessEvaluator {
     /// A value older than this is shown as stale.
     public static let freshForSeconds = 900
 
+    /// Whether a value observed at `observedAt` is older than that.
+    public static func isOld(_ observedAt: Date, now: Date, freshForSeconds: Int = freshForSeconds) -> Bool {
+        now.timeIntervalSince(observedAt) > TimeInterval(freshForSeconds)
+    }
+
     public static func evaluate(_ state: ProviderState, now: Date, skewTolerance: TimeInterval = 300) -> ProviderFreshness {
         guard let snapshot = state.snapshot else {
             return ProviderFreshness(level: .unavailable, age: nil, windows: [], clockSkew: false)

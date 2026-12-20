@@ -33,12 +33,44 @@ struct DiagnosticsTests {
         let counts = try #require(summary.providers[.claude])
         #expect(counts.attempts == 3 && counts.ok == 1 && counts.network == 1 && counts.stopped == 1)
         #expect(counts.byTrigger == [.launch: 1, .poll: 2] && summary.backgroundRuns == 1)
-        #expect(summary.report().contains("Claude: 시도 3 / 성공 1"))
+        #expect(summary.report().contains("Claude: iCloud 읽기 3 / 성공 1 (오래된 값 0)"))
 
         let raw = String(decoding: try Data(contentsOf: log.fileURL), as: UTF8.self)
         for text in [raw, summary.report()] {
             for hidden in ["Private Mac Name", "abc123", "x.example", "37"] { #expect(!text.contains(hidden)) }
         }
+    }
+
+    /// The Mac stopped getting new values but its last one is still in iCloud: reads work, and the
+    /// report says they only found an old value.
+    @Test func countsReadsThatOnlyFoundAnOldValue() async throws {
+        let dir = tempDirectory()
+        let log = DiagnosticsLog.inDirectory(dir)
+        let clock = TestClock(t0)
+        let c = RefreshCoordinator(history: HistoryStore(modelContainer: try HistorySchema.inMemoryContainer()),
+                                   cache: SnapshotCache(directory: dir), diagnostics: log, now: { clock.now })
+        let sync = CompanionSyncTests()
+        let source = FakeCompanionSource()
+        source.set(sync.payload(.grok, at: t0, used: 43, from: sync.mini))
+        let connection = Connection(provider: .grok, source: sync.mini)
+        _ = await c.refresh(from: source, connections: [connection])
+        clock.advance(13 * 3600)
+        _ = await c.refresh(from: source, connections: [connection])
+
+        let summary = DiagnosticsSummary.make(await log.events(), now: clock.now)
+        let counts = try #require(summary.providers[.grok])
+        #expect(counts.attempts == 2 && counts.ok == 2 && counts.old == 1)
+        #expect(summary.report().contains("성공 2 (오래된 값 1)"))
+    }
+
+    /// Events saved before `oldValue` existed still load.
+    @Test func readsEventsFromOlderVersions() async throws {
+        let log = DiagnosticsLog.inDirectory(tempDirectory())
+        try FileManager.default.createDirectory(at: log.fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(#"[{"at":"2026-12-19T19:53:01Z","kind":"fetch","provider":"grok","status":"ok","trigger":"manual"}]"#.utf8)
+            .write(to: log.fileURL)
+        let events = await log.events()
+        #expect(events.count == 1 && events.first?.oldValue == nil)
     }
 
     @Test func summaryWindowAndBackgroundGaps() {

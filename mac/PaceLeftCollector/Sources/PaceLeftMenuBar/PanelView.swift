@@ -40,7 +40,9 @@ struct PanelContent: View {
 
     /// For an old Claude value: what brings a new one.
     private func updateHint(_ item: MenuBarModel.Item) -> String? {
-        guard let hint = UsagePresentation.updateHint(item.snapshot, now: model.now) else { return nil }
+        // Codex and Grok are read here; their failures are shown under the cards.
+        guard item.provider == .claude,
+              let hint = UsagePresentation.updateHint(item.snapshot, now: model.now) else { return nil }
         if case .installed = model.statusLine { return hint }
         return T("Install the status line hookup below to update this.", "아래에서 상태 표시줄 연결을 설치하면 갱신됩니다.")
     }

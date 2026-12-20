@@ -17,24 +17,27 @@ enum CLIProcess {
         process.standardInput = FileHandle.nullDevice
 
         do {
-            let output = try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Data, Error>) in
+            return try await withCheckedThrowingContinuation { (cont: CheckedContinuation<(output: Data, status: Int32), Error>) in
                 let once = OnceBox(cont)
-                let timedOut = Flag()
+                let result = ResultBox()
+                // Done when the output has ended and the process has exited, in either order.
+                // Not `waitUntilExit()`: off the main thread it can miss the exit and never return.
+                process.terminationHandler = {
+                    if let r = result.set(status: $0.terminationStatus) { once.resume(.success(r)) }
+                }
                 do { try process.run() } catch { once.resume(.failure(Failure.notLaunched)); return }
                 // Read while it runs: the output can be larger than the pipe buffer.
                 DispatchQueue.global().async {
                     let data = stdout.fileHandleForReading.readDataToEndOfFile()
-                    process.waitUntilExit()
-                    once.resume(timedOut.value ? .failure(Failure.timedOut) : .success(data))
+                    if let r = result.set(output: data) { once.resume(.success(r)) }
                 }
+                // Always answers by the deadline, even if the process ignores the signal or left a
+                // child holding the pipe: a caller that waits forever never reads again.
                 DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
-                    if process.isRunning {
-                        timedOut.value = true
-                        process.terminate()
-                    }
+                    once.resume(.failure(Failure.timedOut))
+                    if process.isRunning { process.terminate() }
                 }
             }
-            return (output, process.terminationStatus)
         } catch let f as Failure {
             throw f
         } catch {
@@ -54,11 +57,19 @@ final class OnceBox<T: Sendable>: @unchecked Sendable {
     }
 }
 
-final class Flag: @unchecked Sendable {
+/// Collects a process's output and exit status from two threads.
+private final class ResultBox: @unchecked Sendable {
     private let lock = NSLock()
-    private var _value = false
-    var value: Bool {
-        get { lock.withLock { _value } }
-        set { lock.withLock { _value = newValue } }
+    private var output: Data?
+    private var status: Int32?
+
+    /// Returns the result once both parts are in.
+    func set(output: Data? = nil, status: Int32? = nil) -> (output: Data, status: Int32)? {
+        lock.withLock {
+            if let output { self.output = output }
+            if let status { self.status = status }
+            guard let o = self.output, let s = self.status else { return nil }
+            return (o, s)
+        }
     }
 }

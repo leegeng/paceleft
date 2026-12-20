@@ -408,6 +408,16 @@ struct GrokCLIUsageTests {
         await #expect(throws: GrokCLIUsage.Failure.timedOut) {
             try await GrokCLIUsage.collectOnce(grokPath: slow, store: store, timeout: 0.5)
         }
+        await #expect(throws: GrokCLIUsage.Failure.notFound) {
+            try await GrokCLIUsage.collectOnce(grokPath: slow + "-missing", store: store)
+        }
+        // Ignores the signal and keeps the output open: the read still ends at its deadline.
+        let stuck = try fake("trap '' TERM; sleep 8").path
+        let started = ContinuousClock.now
+        await #expect(throws: GrokCLIUsage.Failure.timedOut) {
+            try await GrokCLIUsage.collectOnce(grokPath: stuck, store: store, timeout: 0.5)
+        }
+        #expect(ContinuousClock.now - started < .seconds(5))
         #expect(try store.latest(.grok)?.windows.first?.usedPercent == 34.5)
     }
 }

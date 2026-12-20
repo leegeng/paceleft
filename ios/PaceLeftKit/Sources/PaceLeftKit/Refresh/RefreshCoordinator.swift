@@ -92,7 +92,9 @@ public actor RefreshCoordinator {
                                                                   provider: c.provider, attemptedAt: snapshot.fetchedAt,
                                                                   status: .ok, snapshot: snapshot)
             result.states.append(await publish(state, record: record))
-            await diagnostics?.append(DiagnosticEvent(at: attemptedAt, kind: .fetch, provider: c.provider, trigger: trigger, status: .ok))
+            await diagnostics?.append(DiagnosticEvent(at: attemptedAt, kind: .fetch, provider: c.provider, trigger: trigger, status: .ok,
+                                                      oldValue: FreshnessEvaluator.isOld(payload.observedAt, now: attemptedAt,
+                                                                                           freshForSeconds: freshForSeconds)))
         }
         return result
     }
