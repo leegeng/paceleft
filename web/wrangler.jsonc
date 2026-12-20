@@ -13,5 +13,7 @@
     "directory": "./public",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  // Other branches are built with `wrangler preview`, which needs this block even when it is empty.
+  "previews": {}
 }
