@@ -25,15 +25,18 @@ public struct DiagnosticEvent: Codable, Equatable, Sendable {
     public var trigger: RefreshTrigger?
     public var status: FetchStatus?
     public var errorCode: ErrorCode?
+    /// iCloud was read, but the Mac's value was already old. nil in events from older versions.
+    public var oldValue: Bool?
 
     public init(at: Date, kind: Kind, provider: Provider? = nil, trigger: RefreshTrigger? = nil,
-                status: FetchStatus? = nil, errorCode: ErrorCode? = nil) {
+                status: FetchStatus? = nil, errorCode: ErrorCode? = nil, oldValue: Bool? = nil) {
         self.at = at
         self.kind = kind
         self.provider = provider
         self.trigger = trigger
         self.status = status
         self.errorCode = errorCode
+        self.oldValue = oldValue
     }
 }
 
@@ -102,7 +105,10 @@ public actor DiagnosticsLog {
 public struct DiagnosticsSummary: Equatable, Sendable {
     public struct ProviderCounts: Equatable, Sendable {
         public var attempts = 0
+        /// iCloud reads that worked, whatever the age of the value.
         public var ok = 0
+        /// Those of `ok` that only found an old value: the Mac hadn't sent a newer one.
+        public var old = 0
         public var network = 0
         public var stopped = 0
         public var otherErrors = 0
@@ -138,7 +144,10 @@ public struct DiagnosticsSummary: Equatable, Sendable {
                 c.attempts += 1
                 if let t = e.trigger { c.byTrigger[t, default: 0] += 1 }
                 switch (e.status, e.errorCode) {
-                case (.ok?, _): c.ok += 1; c.lastOk = max(c.lastOk ?? .distantPast, e.at)
+                case (.ok?, _):
+                    c.ok += 1
+                    if e.oldValue == true { c.old += 1 }
+                    c.lastOk = max(c.lastOk ?? .distantPast, e.at)
                 case (_, .network?): c.network += 1
                 case (_, .sourceStopped?): c.stopped += 1
                 default: c.otherErrors += 1
@@ -171,8 +180,8 @@ public struct DiagnosticsSummary: Equatable, Sendable {
             guard let c = providers[p] else { continue }
             let triggers = RefreshTrigger.allCases.compactMap { t in c.byTrigger[t].map { "\(t.rawValue) \($0)" } }
                 .joined(separator: ", ")
-            lines.append(L("\(p.displayName): attempts \(c.attempts) / ok \(c.ok) / iCloud unavailable \(c.network)",
-                           "\(p.displayName): 시도 \(c.attempts) / 성공 \(c.ok) / iCloud 사용 불가 \(c.network)")
+            lines.append(L("\(p.displayName): iCloud reads \(c.attempts) / ok \(c.ok) (old value \(c.old)) / iCloud unavailable \(c.network)",
+                           "\(p.displayName): iCloud 읽기 \(c.attempts) / 성공 \(c.ok) (오래된 값 \(c.old)) / iCloud 사용 불가 \(c.network)")
                          + L(" / Mac stopped \(c.stopped) / other \(c.otherErrors)", " / Mac 중단 \(c.stopped) / 기타 \(c.otherErrors)")
                          + (triggers.isEmpty ? "" : " [\(triggers)]")
                          + L(" / last ok \(d(c.lastOk))", " / 마지막 성공 \(d(c.lastOk))"))

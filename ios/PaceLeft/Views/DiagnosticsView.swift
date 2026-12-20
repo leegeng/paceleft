@@ -36,12 +36,13 @@ struct DiagnosticsView: View {
                 ForEach(Provider.allCases, id: \.self) { p in
                     if let c = summary.providers[p] {
                         Section(p.displayName) {
-                            LabeledContent("Refreshes", value: String(localized: "\(c.attempts) (\(c.ok) succeeded)"))
+                            LabeledContent("iCloud Reads", value: String(localized: "\(c.attempts) (\(c.ok) succeeded)"))
+                            row("Old Value from Mac", c.old, warn: p != .claude) // Claude's is old whenever it isn't in use
                             row("iCloud Unavailable", c.network)
                             row("Mac Stopped Sending", c.stopped)
                             row("Other Errors", c.otherErrors, warn: true)
                             if let ok = c.lastOk {
-                                LabeledContent("Last Success", value: UsagePresentation.ageText(ok, now: summary.now))
+                                LabeledContent("Last iCloud Read", value: UsagePresentation.ageText(ok, now: summary.now))
                             }
                         }
                     }

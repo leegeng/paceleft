@@ -535,6 +535,16 @@
         }
       }
     },
+    "Last iCloud Read" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 iCloud 읽기"
+          }
+        }
+      }
+    },
     "Last Success" : {
       "localizations" : {
         "ko" : {
@@ -572,6 +582,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac이 보내기를 멈춤"
+          }
+        }
+      }
+    },
+    "Old Value from Mac" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac의 오래된 값"
           }
         }
       }
@@ -799,12 +819,12 @@
         }
       }
     },
-    "Refreshes" : {
+    "iCloud Reads" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "조회"
+            "value" : "iCloud 읽기"
           }
         }
       }
