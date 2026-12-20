@@ -2,7 +2,7 @@ import PaceLeftKit
 import CollectorCore
 import Foundation
 
-let version = "0.1.0"
+let version = "0.1.1"
 let usage = """
 paceleft-collector \(version) — reads AI subscription usage through each CLI's official interface.
 
