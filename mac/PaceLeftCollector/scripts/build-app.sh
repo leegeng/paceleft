@@ -9,7 +9,7 @@ set -eu
 
 cd "$(dirname "$0")/.."
 PACKAGE_DIR=$(pwd)
-VERSION=0.1.1
+VERSION=0.2.0
 
 # Bundle id: explicit, else the iOS id from Local.xcconfig + ".mac", else a placeholder.
 if [ -z "${PACELEFT_MAC_BUNDLE_ID:-}" ]; then
