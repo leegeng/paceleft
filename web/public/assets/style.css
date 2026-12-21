@@ -103,3 +103,4 @@ summary { cursor: pointer; font-weight: 620; padding: 12px 0; } details p { colo
   #pace { grid-template-columns: minmax(0, 1fr); } #pace svg { width: 200px; margin: auto; }
   .sources thead { display: none; } .sources tr { display: block; border-top: 1px solid var(--line); padding: 14px 0; } .sources th, .sources td { display: block; border: 0; padding: 2px 0; }
 }
+.steps + .next { margin-top: 36px; }
