@@ -23,7 +23,7 @@
 
 | Service | Source on your Mac | When |
 |---|---|---|
-| Claude Code | Its [status line](https://code.claude.com/docs/en/statusline) command | While you use Claude Code in a terminal |
+| Claude Code | `claude -p "/usage"`, and optionally its [status line](https://code.claude.com/docs/en/statusline) | Every 5 minutes, and while you use Claude Code in a terminal |
 | Codex | `codex app-server` ([docs](https://learn.chatgpt.com/docs/app-server)) | Every 5 minutes |
 | Grok | `grok usage --json` | Every 10 minutes |
 
@@ -31,7 +31,7 @@ None of these sends a model request, so checking doesn't use up your limits. Det
 
 **Good to know**
 
-- The Claude desktop app's Code tab doesn't run status line commands, so Claude values update only while you use the `claude` CLI.
+- Claude values cover everything your account uses, including `claude -p` and the desktop app. Reading them needs the `claude` CLI, version 2.1.353 or later, signed in.
 - The numbers are the percentages each service reports. They aren't token counts.
 - iOS decides when widgets and background refreshes run, so an iPhone widget can lag behind your Mac.
 
@@ -39,7 +39,7 @@ None of these sends a model request, so checking doesn't use up your limits. Det
 
 **[Download PaceLeft for Mac](https://github.com/leegeng/paceleft/releases/latest/download/PaceLeft.zip)** (macOS 14 or later)
 
-Open the zip, move `PaceLeft.app` to `/Applications`, open it, and choose **Manage… → Install…** for *Claude Code status line* to start receiving Claude values. Your current status line keeps running. See [docs/mac-app.md](docs/mac-app.md).
+Open the zip, move `PaceLeft.app` to `/Applications`, and open it. Claude Code, Codex and Grok appear on their own if their CLIs are installed and signed in. See [docs/mac-app.md](docs/mac-app.md).
 
 **Build the Mac app yourself** with Xcode (developed with Xcode 27.1), no Apple Developer account needed. The result is `mac/PaceLeftCollector/build/PaceLeft.app`:
 

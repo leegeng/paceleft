@@ -9,6 +9,7 @@ paceleft-collector \(version) — reads AI subscription usage through each CLI's
 Commands:
   codex [--watch] [--codex PATH]   Read Codex rate limits from the Codex App Server.
                                    --watch keeps reading when Codex reports an update.
+  claude [--claude PATH]           Read Claude Code's limits with its `/usage` command (no model request).
   claude-statusline                Status line command for Claude Code (reads stdin).
   claude-install [--yes]           Set PaceLeft as Claude Code's status line. Keeps your current
                                    status line running and saves it for uninstall. Dry run without --yes.
@@ -78,6 +79,23 @@ case "codex":
         }
     } catch {
         fail("Couldn't read Codex usage.")
+    }
+
+case "claude":
+    guard let path = option("--claude") ?? ClaudeCLIAccount.locate() else { fail("Claude Code CLI not found.") }
+    do {
+        print(describe(try await ClaudeCLIUsage.collectOnce(claudePath: path, store: store)))
+    } catch let error as ClaudeCLIUsage.Failure {
+        switch error {
+        case .notFound: fail("Claude Code CLI not found.")
+        case .timedOut: fail("Claude Code's /usage didn't finish in 30 seconds.")
+        case .unsupportedVersion: fail("This Claude Code version is too old for this. Run `claude update`.")
+        case .usedModel: fail("This Claude Code version sent /usage to a model, so PaceLeft won't run it until Claude Code is updated.")
+        case .exited(let code): fail("Claude Code's /usage exited with status \(code). Check that you're signed in (`claude auth login`).")
+        case .noLimits: fail("Claude Code didn't report plan limits. Check that you're signed in with a Claude subscription.")
+        }
+    } catch {
+        fail("Couldn't store Claude usage.")
     }
 
 case "claude-statusline":

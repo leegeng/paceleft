@@ -23,7 +23,7 @@
 
 | 서비스 | Mac에서 읽는 곳 | 시점 |
 |---|---|---|
-| Claude Code | [상태 표시줄](https://code.claude.com/docs/en/statusline) 명령 | 터미널에서 Claude Code를 쓰는 동안 |
+| Claude Code | `claude -p "/usage"`, 선택 사항으로 [상태 표시줄](https://code.claude.com/docs/en/statusline) | 5분마다, 그리고 터미널에서 Claude Code를 쓰는 동안 |
 | Codex | `codex app-server` ([문서](https://learn.chatgpt.com/docs/app-server)) | 5분마다 |
 | Grok | `grok usage --json` | 10분마다 |
 
@@ -31,7 +31,7 @@
 
 **알아 둘 점**
 
-- Claude 데스크톱 앱의 Code 탭은 상태 표시줄 명령을 실행하지 않습니다. 그래서 Claude 값은 `claude` CLI를 쓰는 동안에만 갱신됩니다.
+- Claude 값에는 `claude -p`와 데스크톱 앱을 포함해 계정에서 쓴 양이 모두 반영됩니다. 값을 읽으려면 로그인된 `claude` CLI 2.1.353 이상이 필요합니다.
 - 표시하는 값은 각 서비스가 알려 주는 비율이며 토큰 수가 아닙니다.
 - 위젯과 백그라운드 새로고침 시점은 iOS가 정하므로 iPhone 위젯이 Mac보다 늦을 수 있습니다.
 
@@ -39,7 +39,7 @@
 
 **[Mac용 PaceLeft 내려받기](https://github.com/leegeng/paceleft/releases/latest/download/PaceLeft.zip)** (macOS 14 이상)
 
-압축을 풀고 `PaceLeft.app`을 `/Applications`로 옮겨 실행합니다. *Claude Code 상태 표시줄* 옆의 **관리…** 를 열어 **설치…** 를 누르면 Claude 값이 들어오기 시작합니다. 원래 쓰던 상태 표시줄도 그대로 실행됩니다. [docs/ko/mac-app.md](docs/ko/mac-app.md)를 참고하세요.
+압축을 풀고 `PaceLeft.app`을 `/Applications`로 옮겨 실행합니다. Claude Code, Codex, Grok은 각 CLI가 설치되고 로그인되어 있으면 저절로 나옵니다. [docs/ko/mac-app.md](docs/ko/mac-app.md)를 참고하세요.
 
 **Mac 앱을 직접 빌드**하려면 Xcode가 필요하고(Xcode 27.1에서 개발), Apple 개발자 계정은 없어도 됩니다. 결과물은 `mac/PaceLeftCollector/build/PaceLeft.app`입니다.
 

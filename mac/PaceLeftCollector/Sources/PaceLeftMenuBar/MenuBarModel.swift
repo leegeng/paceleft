@@ -21,9 +21,9 @@ nonisolated func codexMessage(_ error: CodexAppServerError) -> String {
     }
 }
 
-/// Menu bar state. Reads the collector's local store; reads Codex through its App Server and Grok
-/// through `grok usage` on a timer (those reads cost no usage); shows Claude values the status line
-/// wrote. Its only network use is the user's iCloud, when sending is on. No credentials.
+/// Menu bar state. Reads the collector's local store; reads Codex through its App Server, Claude
+/// Code through `/usage` and Grok through `grok usage` on a timer (those reads cost no usage); also
+/// shows Claude values the status line wrote. Its only network use is the user's iCloud, when sending is on. No credentials.
 @MainActor
 @Observable
 final class MenuBarModel {
@@ -36,6 +36,9 @@ final class MenuBarModel {
 
     /// Codex App Server read interval. Reading is free; this only bounds how stale the menu gets.
     static let codexInterval: Duration = .seconds(300)
+
+    /// `claude -p "/usage"` read interval. Between reads, the status line brings newer values.
+    static let claudeInterval: Duration = .seconds(300)
 
     /// Longer than Codex: each `grok usage` leaves a small log file in `~/.grok` that Grok doesn't
     /// clean up soon, and a weekly limit moves slowly. Under 15 minutes, after which the iPhone
@@ -63,6 +66,8 @@ final class MenuBarModel {
     private(set) var codex: CodexState = .idle
     /// `grok usage --json`, read on a timer (no model request).
     private(set) var grok: CheckState = .idle
+    /// `claude -p "/usage"`, read on a timer (no model request).
+    private(set) var claude: CheckState = .idle
     private(set) var statusLine: ClaudeStatusLineInstaller.State = .notInstalled(hasOtherStatusLine: false)
     /// Installed earlier but no longer PaceLeft's (another tool took the status line over).
     private(set) var statusLineReplaced = false
@@ -244,6 +249,12 @@ final class MenuBarModel {
         })
         timers.append(Task { [weak self] in
             while !Task.isCancelled {
+                await self?.readClaude()
+                try? await Task.sleep(for: Self.claudeInterval)
+            }
+        })
+        timers.append(Task { [weak self] in
+            while !Task.isCancelled {
                 await self?.readGrok()
                 try? await Task.sleep(for: Self.grokInterval)
             }
@@ -306,6 +317,39 @@ final class MenuBarModel {
             }
         }.value
         grok = outcome
+        reload()
+    }
+
+    // MARK: Claude `/usage`
+
+    func readClaude() async {
+        guard claude != .running else { return }
+        guard let path = ClaudeCLIAccount.locate() else { claude = .notFound; return }
+        claude = .running
+        let store = self.store
+        let outcome: CheckState = await Task.detached {
+            do {
+                try await ClaudeCLIUsage.collectOnce(claudePath: path, store: store)
+                return .idle
+            } catch let error as ClaudeCLIUsage.Failure {
+                switch error {
+                case .notFound: return .notFound
+                case .timedOut: return .failed(T("Claude Code's /usage didn't finish in time.", "Claude Code의 /usage가 제때 끝나지 않았습니다."))
+                case .unsupportedVersion:
+                    return .failed(T("Update Claude Code (`claude update`) so PaceLeft can read its limits every 5 minutes.",
+                                     "Claude Code를 업데이트하면(`claude update`) PaceLeft가 5분마다 한도를 읽을 수 있습니다."))
+                case .usedModel:
+                    return .failed(T("This Claude Code version sent /usage to a model, so PaceLeft stopped running it. It tries again after Claude Code is updated.",
+                                     "이 Claude Code 버전은 /usage를 모델에 보내서 PaceLeft가 실행을 멈췄습니다. Claude Code가 업데이트되면 다시 시도합니다."))
+                case .exited, .noLimits:
+                    return .failed(T("Claude Code didn't report plan limits. Check that you're signed in with a Claude subscription (`claude auth login`).",
+                                     "Claude Code가 플랜 한도를 알려 주지 않았습니다. `claude auth login`으로 Claude 구독 계정에 로그인되어 있는지 확인하세요."))
+                }
+            } catch {
+                return .failed(T("Couldn't store Claude usage.", "Claude 사용량을 저장하지 못했습니다."))
+            }
+        }.value
+        claude = outcome
         reload()
     }
 

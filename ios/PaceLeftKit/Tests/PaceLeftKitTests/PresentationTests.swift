@@ -44,10 +44,8 @@ struct PresentationTests {
             UsagePresentation.updateHint(makeSnapshot(p, fetchedAt: now.addingTimeInterval(-age),
                                                       reset: now.addingTimeInterval(resetIn)), now: now)
         }
-        #expect(hint(.claude, age: 60) == nil)
-        #expect(hint(.claude, age: 901) == "터미널에서 Claude Code를 쓰면 갱신됩니다.")
-        #expect(hint(.claude, age: 60, resetIn: -1) != nil)
-        for p in [Provider.codex, .grok] {
+        for p in Provider.allCases {
+            #expect(hint(p, age: 60) == nil)
             #expect(hint(p, age: 901) == "Mac에서 새 값이 오지 않았습니다. Mac의 PaceLeft를 확인하세요.")
             #expect(hint(p, age: 60, resetIn: -1) == nil) // the next timed read brings it
         }

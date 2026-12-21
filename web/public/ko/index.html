@@ -63,11 +63,11 @@
 <h2>이미 쓰고 있는 도구에서 읽습니다</h2>
 <p class="muted">Mac에 설치된 각 서비스의 명령줄 도구로 한도를 읽습니다. 모델 요청을 보내지 않으므로 확인하는 데 한도를 쓰지 않습니다.</p>
 <table class="sources"><thead><tr><th scope="col">서비스</th><th scope="col">한도</th><th scope="col">읽는 곳</th><th scope="col">시점</th></tr></thead><tbody>
-<tr><th scope="row"><span class="dot claude"></span>Claude Code</th><td>5시간, 주간</td><td>상태 표시줄 명령</td><td>터미널에서 <code>claude</code>를 쓰는 동안</td></tr>
+<tr><th scope="row"><span class="dot claude"></span>Claude Code</th><td>5시간, 주간</td><td><code>claude -p "/usage"</code></td><td>5분마다</td></tr>
 <tr><th scope="row"><span class="dot"></span>Codex</th><td>5시간, 주간 등 플랜에 있는 한도</td><td><code>codex app-server</code></td><td>5분마다</td></tr>
 <tr><th scope="row"><span class="dot grok"></span>Grok</th><td>주간</td><td><code>grok usage --json</code></td><td>10분마다</td></tr>
 </tbody></table>
-<p class="small">Claude 데스크톱 앱의 Code 탭은 상태 표시줄 명령을 실행하지 않아 Claude 값이 갱신되지 않습니다. 퍼센트는 각 서비스가 알려 주는 비율이며 토큰 수가 아닙니다. <a href="https://github.com/leegeng/paceleft/blob/main/docs/provider-access.md">서비스별로 읽는 방법과 약관에서 확인하지 못한 점(영어)</a></p>
+<p class="small">Claude 값에는 데스크톱 앱과 <code>claude -p</code>를 포함해 계정에서 쓴 양이 모두 반영됩니다. 퍼센트는 각 서비스가 알려 주는 비율이며 토큰 수가 아닙니다. <a href="https://github.com/leegeng/paceleft/blob/main/docs/provider-access.md">서비스별로 읽는 방법과 약관에서 확인하지 못한 점(영어)</a></p>
 </div></section>
 
 <section class="band alt-bg"><div class="wrap split upper"><div>
@@ -92,9 +92,8 @@ cd paceleft
 mac/PaceLeftCollector/scripts/build-app.sh</code></pre>
 </div><div><ol class="steps">
 <li>압축을 풀고 <code>PaceLeft.app</code>을 응용 프로그램 폴더로 옮겨 실행합니다.</li>
-<li><code>codex</code>나 <code>grok</code>이 설치되어 있고 로그인한 상태라면 Codex와 Grok은 자동으로 나옵니다.</li>
-<li>Claude Code는 <em>Claude Code 상태 표시줄</em> 옆의 <strong>관리… → 설치…</strong>를 누릅니다. 바뀔 내용을 먼저 보여 주고 설정 파일을 백업합니다.</li>
-<li>터미널에서 다음 답변을 받으면 Claude 값이 들어옵니다.</li>
+<li><code>claude</code>, <code>codex</code>, <code>grok</code>이 설치되어 있고 로그인한 상태라면 Claude Code, Codex, Grok은 자동으로 나옵니다.</li>
+<li>선택 사항: 터미널에서 쓰는 동안 Claude 값을 더 빨리 갱신하려면 <em>Claude Code 상태 표시줄</em> 옆의 <strong>관리… → 설치…</strong>를 누릅니다. 바뀔 내용을 먼저 보여 주고 설정 파일을 백업합니다.</li>
 </ol>
 <h3 class="next">iPhone에 설치하기</h3>
 <p>iPhone 앱은 TestFlight의 무료 베타이며 iOS 17 이상에서 쓸 수 있습니다. Apple의 TestFlight 앱을 설치한 뒤 iPhone에서 링크를 엽니다.</p>

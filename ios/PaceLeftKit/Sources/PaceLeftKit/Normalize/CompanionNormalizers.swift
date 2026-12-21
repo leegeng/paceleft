@@ -16,6 +16,16 @@ public enum CompanionNormalizer {
         try ClaudeStatusLineNormalizer.normalize(try parse(data))
     }
 
+    /// `claude -p "/usage" --output-format stream-json` output: one JSON event per line, one of which
+    /// carries `usage_report`. Gives the same two windows as the status line, with the same ids.
+    public static func claudeUsage(_ data: Data) throws -> NormalizedUsage {
+        let reports = data.split(separator: 0x0A).compactMap { (try? parse(Data($0)))?["usage_report"] }
+        guard let report = reports.last(where: { $0.object != nil }) else {
+            throw NormalizationError.noSupportedWindows(["usage_report: absent"])
+        }
+        return try ClaudeUsageNormalizer.normalize(report)
+    }
+
     /// `grok usage --json` output (Grok Build CLI): the plan's shared weekly limit.
     public static func grokUsage(_ data: Data) throws -> NormalizedUsage {
         try GrokUsageNormalizer.normalize(try parse(data))
@@ -97,6 +107,34 @@ enum GrokUsageNormalizer {
                   resetsAt: TimestampParser.iso8601(reset?.string), resetRaw: reset != nil && reset != .null,
                   isPrimary: true, path: "usedPercent")
         return try c.finish(plan: result["plan"]?.string)
+    }
+}
+
+// MARK: - Claude Code `/usage`
+
+enum ClaudeUsageNormalizer {
+    /// Model-specific weekly limits are left out: the status line doesn't report them, so they would
+    /// come and go depending on which source was read last.
+    static func normalize(_ report: JSONValue) throws -> NormalizedUsage {
+        guard let limits = report["rate_limits"]?["limits"]?.array else {
+            throw NormalizationError.noSupportedWindows(["rate_limits.limits: absent"])
+        }
+        var c = WindowCollector()
+        let windows: [(kind: String, id: String, label: String, window: WindowKind, seconds: Int)] = [
+            ("session", "claude.short.all", "5-hour", .shortTerm, WindowNaming.fiveHours),
+            ("weekly_all", "claude.weekly.all", "Weekly", .weekly, WindowNaming.week),
+        ]
+        for w in windows {
+            guard let value = limits.first(where: { $0["kind"]?.string == w.kind }) else {
+                c.note("limits.\(w.kind): absent")
+                continue
+            }
+            let reset = value["resets_at"]
+            c.addUsed(id: w.id, label: w.label, kind: w.window, scope: "all", durationSeconds: w.seconds,
+                      usedPercent: value["percent"]?.double, resetsAt: TimestampParser.iso8601(reset?.string),
+                      resetRaw: reset != nil && reset != .null, isPrimary: true, path: "limits.\(w.kind)")
+        }
+        return try c.finish(plan: nil)
     }
 }
 
