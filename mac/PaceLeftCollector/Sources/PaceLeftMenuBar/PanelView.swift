@@ -34,17 +34,10 @@ struct PanelContent: View {
         switch item.provider {
         case .codex: T("Read from the Codex App Server every 5 minutes.", "Codex App Server에서 5분마다 읽습니다.")
         case .grok: T("Read with the Grok CLI every 10 minutes.", "Grok CLI로 10분마다 읽습니다.")
-        case .claude: T("From Claude Code's status line while you use it.", "Claude Code를 쓰는 동안 상태 표시줄로 들어옵니다.")
+        case .claude: item.origin == .statusLine
+            ? T("From Claude Code's status line. Also read every 5 minutes.", "Claude Code 상태 표시줄로 들어온 값입니다. 5분마다 따로 읽기도 합니다.")
+            : T("Read with Claude Code's /usage every 5 minutes.", "Claude Code의 /usage로 5분마다 읽습니다.")
         }
-    }
-
-    /// For an old Claude value: what brings a new one.
-    private func updateHint(_ item: MenuBarModel.Item) -> String? {
-        // Codex and Grok are read here; their failures are shown under the cards.
-        guard item.provider == .claude,
-              let hint = UsagePresentation.updateHint(item.snapshot, now: model.now) else { return nil }
-        if case .installed = model.statusLine { return hint }
-        return T("Install the status line hookup below to update this.", "아래에서 상태 표시줄 연결을 설치하면 갱신됩니다.")
     }
 
     /// A provider's accounts, or one empty card saying how to get values.
@@ -53,7 +46,7 @@ struct PanelContent: View {
         let newest = items.max { $0.snapshot.fetchedAt < $1.snapshot.fetchedAt }
         ForEach(items) { item in
             ProviderCard(provider: provider, snapshot: item.snapshot, account: item.account?.label, now: model.now,
-                         source: sourceText(item), hint: updateHint(item), empty: empty) {
+                         source: sourceText(item), empty: empty) {
                 HStack(spacing: 8) {
                     // An account not read for a day is probably signed out here.
                     if model.now.timeIntervalSince(item.snapshot.fetchedAt) > 86_400 {
@@ -82,7 +75,7 @@ struct PanelContent: View {
         switch provider {
         case .codex: RefreshButton(busy: model.codex == .reading) { await model.readCodex() }
         case .grok: RefreshButton(busy: model.grok == .running) { await model.readGrok() }
-        case .claude: EmptyView() // its values arrive on their own
+        case .claude: RefreshButton(busy: model.claude == .running) { await model.readClaude() }
         }
     }
 
@@ -96,6 +89,11 @@ struct PanelContent: View {
             }
 
             cards(.claude, empty: claudeEmptyText)
+            if case .failed(let message) = model.claude {
+                Label(message, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption).foregroundStyle(Brand.amber)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             cards(.codex, empty: codexEmptyText)
             if case .failed(let message) = model.codex {
                 Label(message, systemImage: "exclamationmark.triangle.fill")
@@ -128,8 +126,8 @@ struct PanelContent: View {
             }
             if model.statusLineReplaced {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(T("Something else replaced PaceLeft's status line, so Claude Code no longer sends usage here.",
-                            "다른 도구가 PaceLeft의 상태 표시줄을 바꿔서, Claude Code가 더 이상 사용량을 보내지 않습니다."),
+                    Label(T("Something else replaced PaceLeft's status line. Claude values still update every 5 minutes.",
+                            "다른 도구가 PaceLeft의 상태 표시줄을 바꿨습니다. Claude 값은 계속 5분마다 갱신됩니다."),
                           systemImage: "exclamationmark.triangle.fill")
                         .font(.caption).foregroundStyle(Brand.amber)
                         .fixedSize(horizontal: false, vertical: true)
@@ -172,14 +170,10 @@ struct PanelContent: View {
     }
 
     private var claudeEmptyText: String {
-        switch model.statusLine {
-        case .installed:
-            T("No usage yet. It arrives after Claude Code's next reply in a terminal session.",
-              "아직 사용량이 없습니다. 터미널의 Claude Code가 다음에 응답하면 들어옵니다.")
-        default:
-            T("Install the status line hookup to see Claude usage.",
-              "Claude 사용량을 보려면 상태 표시줄 연결을 설치하세요.")
-        }
+        model.claude == .notFound
+            ? T("Claude Code CLI not found. Install it and sign in with `claude auth login`.",
+                "Claude Code CLI를 찾지 못했습니다. 설치한 뒤 `claude auth login`으로 로그인하세요.")
+            : T("No usage yet.", "아직 사용량이 없습니다.")
     }
 
     private var codexEmptyText: String {
@@ -226,7 +220,6 @@ struct ProviderCard<Accessory: View, Bottom: View>: View {
     let account: String?
     let now: Date
     let source: String
-    var hint: String? = nil
     let empty: String
     @ViewBuilder var accessory: () -> Accessory
     @ViewBuilder var bottom: () -> Bottom
@@ -271,12 +264,7 @@ struct ProviderCard<Accessory: View, Bottom: View>: View {
                         "리셋 시각이 지났습니다 — 새 관측을 기다리는 중"), systemImage: "clock")
                     .foregroundStyle(Brand.amber)
             }
-            if let hint {
-                Label(hint, systemImage: "terminal").foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text(source).foregroundStyle(.tertiary)
-            }
+            Text(source).foregroundStyle(.tertiary)
         }
         .font(.caption)
         .foregroundStyle(.secondary)

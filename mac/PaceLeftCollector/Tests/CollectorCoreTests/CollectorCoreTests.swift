@@ -421,3 +421,69 @@ struct GrokCLIUsageTests {
         #expect(try store.latest(.grok)?.windows.first?.usedPercent == 34.5)
     }
 }
+
+@Suite("Claude Code /usage")
+struct ClaudeCLIUsageTests {
+    static let report = #"{"type":"assistant","usage_report":{"rate_limits":{"limits":[{"kind":"session","percent":3,"resets_at":"2026-12-21T08:30:00+00:00"},{"kind":"weekly_all","percent":12,"resets_at":"2026-12-24T23:00:00+00:00"}]}}}"#
+    static let free = #"{"type":"result","num_turns":0,"total_cost_usd":0}"#
+
+    /// A stand-in `claude` that logs each `/usage` run next to itself.
+    func fake(version: String = "2.1.353", _ usage: String) throws -> (path: String, runs: () -> Int, store: ObservationStore) {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let script = dir.appendingPathComponent("claude"), log = dir.appendingPathComponent("runs")
+        try Data("""
+        #!/bin/sh
+        case "$1" in
+        --version) echo '\(version) (Claude Code)';;
+        auth) echo '{"loggedIn":true,"email":"someone@work.example","orgId":"org-1"}';;
+        -p) echo run >> '\(log.path)'; \(usage);;
+        esac
+
+        """.utf8).write(to: script)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: script.path)
+        let runs = { ((try? String(contentsOf: log, encoding: .utf8)) ?? "").split(separator: "\n").count }
+        return (script.path, runs, ObservationStore(directory: dir.appendingPathComponent("store")))
+    }
+
+    @Test func storesAReadingUnderTheSignedInAccount() async throws {
+        let (path, _, store) = try fake("echo '\(Self.report)'; echo '\(Self.free)'")
+        let snapshot = try await ClaudeCLIUsage.collectOnce(claudePath: path, store: store)
+        #expect(snapshot.primary(.shortTerm)?.usedPercent == 3 && snapshot.primary(.weekly)?.usedPercent == 12)
+        #expect(store.origin(.claude) == .cliUsage)
+        #expect(store.account(of: snapshot)?.label == "so***@work.example")
+    }
+
+    @Test func aVersionThatUsesAModelIsNotRunAgain() async throws {
+        let (path, runs, store) = try fake("echo '\(Self.report)'; echo '{\"type\":\"result\",\"num_turns\":1,\"total_cost_usd\":0.01}'")
+        for _ in 0..<2 {
+            await #expect(throws: ClaudeCLIUsage.Failure.usedModel) { try await ClaudeCLIUsage.collectOnce(claudePath: path, store: store) }
+        }
+        #expect(runs() == 1)
+        #expect(try store.latest(.claude) == nil)
+        // An updated CLI gets another try.
+        let updated = try fake(version: "2.1.354", "echo '\(Self.report)'; echo '\(Self.free)'")
+        try await ClaudeCLIUsage.collectOnce(claudePath: updated.path, store: store)
+        #expect(try store.latest(.claude) != nil)
+    }
+
+    @Test func anOldVersionIsNeverAskedForUsage() async throws {
+        let (path, runs, store) = try fake(version: "2.1.352", "echo '\(Self.report)'")
+        await #expect(throws: ClaudeCLIUsage.Failure.unsupportedVersion) { try await ClaudeCLIUsage.collectOnce(claudePath: path, store: store) }
+        #expect(runs() == 0)
+    }
+
+    @Test(arguments: [("2.1.353 (Claude Code)", true), ("2.2.0", true), ("3.0.0", true), ("2.1.99", false),
+                      ("1.9.999", false), ("", false), ("2.1", false), ("2.1.x", false)])
+    func versions(_ text: String, _ supported: Bool) {
+        #expect(ClaudeCLIUsage.isSupported(text) == supported)
+    }
+
+    @Test func aFailedReadStoresNothing() async throws {
+        let noLimits = try fake("echo '\(Self.free)'")
+        await #expect(throws: ClaudeCLIUsage.Failure.noLimits) { try await ClaudeCLIUsage.collectOnce(claudePath: noLimits.path, store: noLimits.store) }
+        let failed = try fake("exit 1")
+        await #expect(throws: ClaudeCLIUsage.Failure.exited(1)) { try await ClaudeCLIUsage.collectOnce(claudePath: failed.path, store: failed.store) }
+        #expect(try noLimits.store.latest(.claude) == nil && failed.store.latest(.claude) == nil)
+    }
+}

@@ -63,11 +63,11 @@
 <h2>It asks the tools you already use</h2>
 <p class="muted">PaceLeft reads each limit through the command-line tool installed on your Mac. It sends no model requests, so checking doesn’t use up your limits.</p>
 <table class="sources"><thead><tr><th scope="col">Service</th><th scope="col">Limits</th><th scope="col">Read from</th><th scope="col">When</th></tr></thead><tbody>
-<tr><th scope="row"><span class="dot claude"></span>Claude Code</th><td>5-hour and weekly</td><td>The status line command</td><td>While you use <code>claude</code> in a terminal</td></tr>
+<tr><th scope="row"><span class="dot claude"></span>Claude Code</th><td>5-hour and weekly</td><td><code>claude -p "/usage"</code></td><td>Every 5 minutes</td></tr>
 <tr><th scope="row"><span class="dot"></span>Codex</th><td>The limits your plan has, such as 5-hour and weekly</td><td><code>codex app-server</code></td><td>Every 5 minutes</td></tr>
 <tr><th scope="row"><span class="dot grok"></span>Grok</th><td>Weekly</td><td><code>grok usage --json</code></td><td>Every 10 minutes</td></tr>
 </tbody></table>
-<p class="small">The Claude desktop app’s Code tab doesn’t run status line commands, so it doesn’t update the Claude values. Percentages are what each service reports, not token counts. <a href="https://github.com/leegeng/paceleft/blob/main/docs/provider-access.md">How each one is read, and what we don’t know about provider terms</a></p>
+<p class="small">Claude values cover everything your account uses, including the desktop app and <code>claude -p</code>. Percentages are what each service reports, not token counts. <a href="https://github.com/leegeng/paceleft/blob/main/docs/provider-access.md">How each one is read, and what we don’t know about provider terms</a></p>
 </div></section>
 
 <section class="band alt-bg"><div class="wrap split upper"><div>
@@ -92,9 +92,8 @@ cd paceleft
 mac/PaceLeftCollector/scripts/build-app.sh</code></pre>
 </div><div><ol class="steps">
 <li>Open the zip, move <code>PaceLeft.app</code> to your Applications folder and open it.</li>
-<li>Codex and Grok appear on their own if <code>codex</code> or <code>grok</code> is installed and signed in.</li>
-<li>For Claude Code, choose <strong>Manage… → Install…</strong> next to <em>Claude Code status line</em>. PaceLeft shows the change first and backs up your settings.</li>
-<li>Claude values arrive after the next reply in a terminal session.</li>
+<li>Claude Code, Codex and Grok appear on their own if <code>claude</code>, <code>codex</code> or <code>grok</code> is installed and signed in.</li>
+<li>Optional: for faster Claude updates while you work in a terminal, choose <strong>Manage… → Install…</strong> next to <em>Claude Code status line</em>. PaceLeft shows the change first and backs up your settings.</li>
 </ol>
 <h3 class="next">On your iPhone</h3>
 <p>The iPhone app is a free beta on TestFlight, for iOS 17 or later. Install Apple’s TestFlight app, then open the link on your iPhone.</p>

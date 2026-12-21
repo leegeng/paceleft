@@ -7,7 +7,7 @@ public enum ObservationOrigin: String, Codable, Sendable {
     case statusLine
     /// The Codex App Server.
     case appServer
-    /// A CLI's own usage command (`grok usage --json`).
+    /// A CLI's own usage command (`claude -p "/usage"`, `grok usage --json`).
     case cliUsage
 }
 

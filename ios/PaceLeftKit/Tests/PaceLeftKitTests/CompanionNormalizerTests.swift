@@ -92,4 +92,25 @@ struct CompanionNormalizerTests {
         let u = try CompanionNormalizer.claudeStatusLine(body)
         #expect(window(u, "claude.short.all")?.resetsAt == Fixtures.iso("2026-12-13T06:10:00Z"))
     }
+
+    @Test func claudeUsageGivesTheStatusLineWindows() throws {
+        let events = Data.json(#"{"type":"system","subtype":"init","session_id":"synthetic"}"# + "\n")
+            + Data.json(#"{"type":"assistant","usage_report":{"rate_limits":{"limits":["#)
+            + Data.json(#"{"kind":"session","percent":3,"resets_at":"2026-12-21T08:30:00+00:00"},"#)
+            + Data.json(#"{"kind":"weekly_all","percent":12,"resets_at":null},"#)
+            + Data.json(#"{"kind":"weekly_scoped","percent":50,"resets_at":null,"scope":{"model":{"display_name":"X"}}}]}}}"#)
+            + Data.json("\nnot json\n")
+        let u = try CompanionNormalizer.claudeUsage(events)
+        #expect(u.windows.count == 2 && u.plan == nil)
+        let short = try #require(window(u, "claude.short.all"))
+        #expect(short.isPrimary && short.usedPercent == 3 && short.resetsAt == Fixtures.iso("2026-12-21T08:30:00Z"))
+        let weekly = try #require(window(u, "claude.weekly.all"))
+        #expect(weekly.isPrimary && weekly.usedPercent == 12 && weekly.resetsAt == nil)
+    }
+
+    @Test(arguments: ["", "not json", #"{"type":"result","result":"ok"}"#, #"{"usage_report":null}"#,
+                      #"{"usage_report":{"rate_limits":null}}"#, #"{"usage_report":{"rate_limits":{"limits":[]}}}"#])
+    func claudeUsageWithoutLimitsIsRefused(_ text: String) {
+        #expect(throws: NormalizationError.self) { try CompanionNormalizer.claudeUsage(.json(text)) }
+    }
 }

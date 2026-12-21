@@ -12,7 +12,7 @@ In `~/Library/Application Support/PaceLeft/Collector`, readable only by your use
 - For each account, a hash made with a random value that stays on your Mac, and a masked label such as `jo***@example.com`, with the organization's name in front if there is one.
 - Your previous Claude Code status line, and backups of Claude Code's settings file from before each change PaceLeft made. Those backups hold whatever your settings file held.
 
-PaceLeft doesn't read the CLIs' sign-in files, tokens or cookies, and doesn't store prompts, replies, file paths, costs or full email addresses. Claude Code passes its status line more than the limits; PaceLeft keeps only the limits and hands the rest to your previous status line command, if you had one.
+PaceLeft doesn't read the CLIs' sign-in files, tokens or cookies, and doesn't store prompts, replies, file paths, costs or full email addresses. Claude Code's `/usage` output and status line input hold more than the limits; PaceLeft keeps only the limits. It hands the status line input to your previous status line command, if you had one.
 
 ## What goes to iCloud
 

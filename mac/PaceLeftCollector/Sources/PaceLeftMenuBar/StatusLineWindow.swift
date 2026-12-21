@@ -19,10 +19,12 @@ struct StatusLineWindow: View {
         VStack(alignment: .leading, spacing: 14) {
             Text(T("Claude Code Status Line", "Claude Code 상태 표시줄")).font(.title3.weight(.semibold))
             Text(T("""
-                   Claude Code passes your plan's usage limits to its status line command. PaceLeft \
+                   Optional: Claude values also update between PaceLeft's 5-minute reads while you use \
+                   Claude Code in a terminal. Claude Code passes your plan's usage limits to its status line command. PaceLeft \
                    saves only the usage percentages and reset times from it, then runs your previous \
                    status line command with the same input, so what you see in Claude Code stays the same.
                    """, """
+                   선택 사항입니다. 터미널에서 Claude Code를 쓰는 동안 5분을 기다리지 않고 값이 갱신됩니다. \
                    Claude Code는 플랜 사용 한도를 상태 표시줄 명령에 전달합니다. PaceLeft는 그중 사용률과 \
                    리셋 시각만 저장하고, 원래 쓰던 상태 표시줄 명령을 같은 입력으로 실행합니다. 그래서 \
                    Claude Code에서 보이는 줄은 그대로입니다.

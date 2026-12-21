@@ -2,7 +2,7 @@
 import PackageDescription
 
 // PaceLeft's Mac collector and menu bar app. Reads usage only through the providers' own CLIs: the
-// Claude Code status line, the Codex App Server and `grok usage`. It never reads auth files, tokens
+// Claude Code status line and `/usage`, the Codex App Server and `grok usage`. It never reads auth files, tokens
 // or cookies, and has no server. See docs/mac-app.md. The menu bar app is packaged by scripts/build-app.sh.
 let package = Package(
     name: "PaceLeftCollector",

@@ -7,8 +7,8 @@ PaceLeft lives in the menu bar, without a Dock icon. The number there is the low
 ## First run
 
 1. Put `PaceLeft.app` somewhere it will stay, such as `/Applications`, and open it. Claude Code will run a helper inside the app, so moving the app later breaks the status line until you install it again.
-2. **Codex and Grok** appear on their own if `codex` or `grok` is installed and signed in.
-3. **Claude Code** needs one step: choose **Manage…** next to *Claude Code status line*, then **Install…**. PaceLeft shows the exact change before making it. Values arrive after the next reply in a terminal session. A Claude card older than 15 minutes says how to update it.
+2. **Claude Code, Codex and Grok** appear on their own if `claude` (2.1.353 or later), `codex` or `grok` is installed and signed in.
+3. Optional: to update Claude values between the 5-minute reads while you use it in a terminal, choose **Manage…** next to *Claude Code status line*, then **Install…**. PaceLeft shows the exact change before making it.
 
 ## The Claude Code status line
 
@@ -38,6 +38,7 @@ The helper also works on its own:
 
 | Command | What it does |
 |---|---|
+| `claude` | Read Claude Code's limits with `/usage` |
 | `codex [--watch]` | Read Codex limits once, or keep reading on updates |
 | `grok` | Read Grok's weekly limit |
 | `show` | Print the latest stored values |
