@@ -47,7 +47,11 @@
 mac/PaceLeftCollector/scripts/build-app.sh
 ```
 
-**iPhone 앱까지** 쓰려면 지금은 두 앱을 내 팀으로 Xcode에서 빌드합니다. iPhone 앱은 아직 App Store에 없고, 내려받은 Mac 앱은 직접 빌드한 iPhone 앱으로 값을 보낼 수 없습니다. iPhone으로 값을 보낼 때 iCloud를 쓰므로 유료 Apple Developer 멤버십이 필요합니다. [docs/ko/build.md](docs/ko/build.md)를 참고하세요.
+**[TestFlight에서 iPhone 앱 받기](https://testflight.apple.com/join/N1jfQb4p)** (iOS 17 이상, 무료 베타)
+
+Apple의 TestFlight 앱을 설치한 뒤 iPhone에서 링크를 엽니다. Mac에서 계정의 **iPhone으로 보내기**를 켜고, iPhone 앱 설정의 *Mac*에서 같은 계정을 켭니다. 두 기기에 같은 Apple 계정으로 로그인되어 있어야 합니다. [docs/ko/mac-app.md](docs/ko/mac-app.md#iphone으로-보내기)를 참고하세요. 아직 App Store에는 없습니다.
+
+iPhone 앱을 직접 빌드하려면 [docs/ko/build.md](docs/ko/build.md)를 참고하세요. 내려받은 Mac 앱은 직접 빌드한 iPhone 앱으로 값을 보낼 수 없으니 두 앱을 모두 빌드하세요.
 
 ## 개인정보
 

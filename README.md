@@ -47,7 +47,11 @@ Open the zip, move `PaceLeft.app` to `/Applications`, open it, and choose **Mana
 mac/PaceLeftCollector/scripts/build-app.sh
 ```
 
-**With the iPhone app**, you build both apps in Xcode with your own team, for now. It isn't on the App Store yet, and the downloaded Mac app can't send to one you build yourself. Sending uses iCloud, which needs a paid Apple Developer membership. See [docs/build.md](docs/build.md).
+**[Get the iPhone app on TestFlight](https://testflight.apple.com/join/N1jfQb4p)** (iOS 17 or later, free beta)
+
+Install Apple's TestFlight app, then open the link on your iPhone. On the Mac, turn on **Send to iPhone** for an account; on the iPhone, turn the same account on in Settings, under *Mac*. Both devices need the same Apple Account. See [docs/mac-app.md](docs/mac-app.md#send-to-iphone). It isn't on the App Store yet.
+
+To build the iPhone app yourself, see [docs/build.md](docs/build.md). A Mac app you download can't send to an iPhone app you build, so build both.
 
 ## Privacy
 
