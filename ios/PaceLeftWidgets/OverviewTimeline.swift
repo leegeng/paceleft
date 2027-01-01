@@ -21,7 +21,7 @@ struct OverviewEntry: TimelineEntry {
 }
 
 /// Reads the App Group cache, plus the Mac records in the user's iCloud when an account is turned
-/// on. Never writes the cache or history.
+/// on. Never writes the cache or history; it only appends to the diagnostics log.
 struct OverviewProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> OverviewEntry { .sample(Date()) }
 
@@ -31,9 +31,12 @@ struct OverviewProvider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: SelectAccountsIntent, in context: Context) async -> Timeline<OverviewEntry> {
-        let macValues = await Self.macPayloads()
+        let log = Self.diagnostics()
+        log?.append(DiagnosticEvent(at: Date(), kind: .widgetTimeline))
+        let read = await Self.macPayloads()
+        log?.append(DiagnosticEvent(at: Date(), kind: .widgetRead, widgetRead: read.outcome))
         let now = Date()
-        return Timeline(entries: Self.entries(now: now, selectedKeys: configuration.selectedKeys, macValues: macValues),
+        return Timeline(entries: Self.entries(now: now, selectedKeys: configuration.selectedKeys, macValues: read.payloads),
                         policy: .after(WidgetTimelinePlanner.reloadDate(now: now)))
     }
 
@@ -63,21 +66,19 @@ struct OverviewProvider: AppIntentTimelineProvider {
     }
 
     /// What the Macs last put in iCloud, when the app shows at least one account.
-    /// Gives up after a few seconds (the widget has a short time budget). nil when not received or
-    /// on any failure: then the cached values are shown as before.
-    static func macPayloads(timeout: Duration = .seconds(5)) async -> [CompanionPayload]? {
-        guard connectionStore()?.all().isEmpty == false,
-              let store = CompanionCloudStore.fromBundle() else { return nil }
-        return await withTaskGroup(of: [CompanionPayload]?.self) { tasks in
-            tasks.addTask { try? await store.fetchAll() }
-            tasks.addTask {
-                try? await Task.sleep(for: timeout)
-                return nil
-            }
-            let first = await tasks.next() ?? nil
-            tasks.cancelAll()
-            return first
+    /// Gives up after a few seconds (the widget has a short time budget). Without payloads, the cached
+    /// values are shown as before.
+    static func macPayloads(timeout: Duration = .seconds(5)) async -> WidgetMacRead {
+        let hasAccounts = connectionStore()?.all().isEmpty == false
+        return await WidgetMacRead.run(from: hasAccounts ? CompanionCloudStore.fromBundle() : nil, timeout: timeout)
+    }
+
+    /// The shared App Group log. nil in builds without the App Group.
+    static func diagnostics() -> WidgetDiagnosticsLog? {
+        guard let group = Bundle.main.object(forInfoDictionaryKey: "PaceLeftAppGroup") as? String, !group.isEmpty else {
+            return nil
         }
+        return WidgetDiagnosticsLog.appGroup(group)
     }
 
     static func connectionStore() -> ConnectionStore? {

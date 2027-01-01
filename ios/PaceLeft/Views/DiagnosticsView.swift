@@ -33,6 +33,22 @@ struct DiagnosticsView: View {
                     }
                 }
 
+                Section {
+                    LabeledContent("Timeline Runs", value: String(localized: "\(summary.widgetTimelineRuns) times"))
+                    LabeledContent("Last Run", value: summary.lastWidgetTimelineRun.map { UsagePresentation.ageText($0, now: summary.now) } ?? String(localized: "None"))
+                    if let gap = summary.longestWidgetTimelineGap {
+                        LabeledContent("Longest Gap", value: UsagePresentation.durationText(gap))
+                    }
+                    row("iCloud Read Succeeded", summary.widgetReads[.succeeded] ?? 0)
+                    row("iCloud Read Timed Out", summary.widgetReads[.timedOut] ?? 0, warn: true)
+                    row("iCloud Read Failed", summary.widgetReads[.failed] ?? 0, warn: true)
+                    row("iCloud Read Skipped", summary.widgetReads[.skipped] ?? 0)
+                } header: {
+                    Text("Widget Timeline")
+                } footer: {
+                    Text("Times iOS updated the widget on its own or after a refresh. Every widget you add counts separately. A read is skipped when no account is turned on or iCloud isn't set up.")
+                }
+
                 ForEach(Provider.allCases, id: \.self) { p in
                     if let c = summary.providers[p] {
                         Section(p.displayName) {
@@ -41,6 +57,7 @@ struct DiagnosticsView: View {
                             row("iCloud Unavailable", c.network)
                             row("Mac Stopped Sending", c.stopped)
                             row("Other Errors", c.otherErrors, warn: true)
+                            row("Widget Refresh Button", c.byTrigger[.widget] ?? 0)
                             if let ok = c.lastOk {
                                 LabeledContent("Last iCloud Read", value: UsagePresentation.ageText(ok, now: summary.now))
                             }
