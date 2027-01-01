@@ -494,6 +494,46 @@
         }
       }
     },
+    "iCloud Read Failed" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 읽기 실패"
+          }
+        }
+      }
+    },
+    "iCloud Read Skipped" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 읽기 건너뜀"
+          }
+        }
+      }
+    },
+    "iCloud Read Succeeded" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 읽기 성공"
+          }
+        }
+      }
+    },
+    "iCloud Read Timed Out" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud 읽기 시간 초과"
+          }
+        }
+      }
+    },
     "Info" : {
       "localizations" : {
         "ko" : {
@@ -970,6 +1010,26 @@
         }
       }
     },
+    "Timeline Runs" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "타임라인 실행"
+          }
+        }
+      }
+    },
+    "Times iOS updated the widget on its own or after a refresh. Every widget you add counts separately. A read is skipped when no account is turned on or iCloud isn't set up." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS가 스스로 또는 새로고침 뒤에 위젯을 갱신한 횟수입니다. 추가한 위젯마다 따로 셉니다. 켠 계정이 없거나 iCloud가 설정되지 않았으면 읽기를 건너뜁니다."
+          }
+        }
+      }
+    },
     "To stop showing this account, turn it off under Settings → Mac." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1019,6 +1079,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앱이 열려 있는 동안 약 5분마다 조회합니다. 백그라운드 갱신은 iOS가 보장하지 않습니다."
+          }
+        }
+      }
+    },
+    "Widget Refresh Button" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위젯 새로고침 버튼"
+          }
+        }
+      }
+    },
+    "Widget Timeline" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "위젯 타임라인"
           }
         }
       }
