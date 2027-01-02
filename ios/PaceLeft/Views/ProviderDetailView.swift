@@ -51,7 +51,7 @@ struct ProviderDetailView: View {
             Section("Info") {
                 if let alias = connection.alias { LabeledContent("Account", value: alias) }
                 LabeledContent("Plan", value: state.snapshot?.plan ?? UsagePresentation.missing)
-                LabeledContent("Mac", value: connection.source.deviceName)
+                LabeledContent("Mac", value: model.macNames(connection))
                 LabeledContent("Last Success", value: dateText(state.lastSuccessAt))
                 LabeledContent("Last Attempt", value: dateText(state.lastAttemptAt))
                 if let su = state.snapshot?.sourceUpdatedAt {

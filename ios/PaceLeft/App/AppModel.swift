@@ -24,10 +24,12 @@ final class AppModel {
         }
     }
     var now = Date()
-    /// Every Mac account in iCloud, from the last successful read.
-    private(set) var macFeeds: [RefreshCoordinator.MacFeed] = []
+    /// Every account in iCloud with the Macs that report it, from the last successful read.
+    private(set) var macFeeds: [MacFeed] = []
     /// Whether iCloud was read since launch: nil not yet, false when the last read failed.
     private(set) var macFeedsRead: Bool?
+    /// Old links and open screens of a merged account lead to the one that stayed.
+    private var connectionMap = ConnectionMap()
 
     let env: AppEnvironment?
     let startupError: String?
@@ -63,7 +65,10 @@ final class AppModel {
         }
     }
 
-    func connection(key: String) -> Connection? { connections.first { $0.key == key } }
+    func connection(key: String) -> Connection? {
+        let key = connectionMap.resolve(key, known: Set(connections.map(\.key)))
+        return connections.first { $0.key == key }
+    }
     func connections(of provider: Provider) -> [Connection] { connections.filter { $0.provider == provider } }
     func state(_ connection: Connection) -> ProviderState? { states[connection.key] }
     var hasConnections: Bool { !connections.isEmpty }
@@ -127,8 +132,9 @@ final class AppModel {
         let connections = env.connections.all()
         guard discover || !connections.isEmpty else { return false }
         let result = await env.coordinator.refresh(from: source, connections: connections, trigger: trigger)
-        for c in result.updated { _ = try? env.connections.upsert(c) }
-        if !result.updated.isEmpty { reloadConnections() }
+        for c in result.updated { _ = try? env.connections.replace(c) }
+        // Always: another refresh may have merged accounts while this one ran.
+        reloadConnections()
         if result.succeeded { macFeeds = result.feeds }
         macFeedsRead = result.succeeded
         return !result.states.isEmpty
@@ -141,29 +147,35 @@ final class AppModel {
         loadCache()
     }
 
-    /// What the Settings list shows: everything in iCloud, plus accounts that are on here but whose
-    /// Mac no longer sends them (no observation time), so they can be turned off.
-    var macItems: [(feed: RefreshCoordinator.MacFeed, sending: Bool)] {
-        let gone = connections.compactMap { c -> RefreshCoordinator.MacFeed? in
+    /// What the Settings list shows: everything in iCloud, plus accounts that are on here but that no
+    /// Mac sends any more (no observation time), so they can be turned off.
+    var macItems: [(feed: MacFeed, sending: Bool)] {
+        let gone = connections.compactMap { c -> MacFeed? in
             guard !macFeeds.contains(where: { $0.provider == c.provider && $0.source.isSameSource(as: c.source) }) else { return nil }
             return .init(provider: c.provider, source: c.source, observedAt: state(c)?.lastSuccessAt ?? .distantPast)
         }
         return macFeeds.map { ($0, true) } + gone.map { ($0, false) }
     }
 
-    /// The connection that shows a Mac feed, if it is turned on.
-    func connection(of feed: RefreshCoordinator.MacFeed) -> Connection? {
+    /// Names of the Macs that report an account, newest first; the one it was turned on with if none does.
+    func macNames(_ connection: Connection) -> String {
+        let feed = macFeeds.first { $0.provider == connection.provider && $0.source.isSameSource(as: connection.source) }
+        return feed.map { $0.macs.map(\.deviceName).formatted(.list(type: .and, width: .narrow)) } ?? connection.source.deviceName
+    }
+
+    /// The connection that shows an account, if it is turned on.
+    func connection(of feed: MacFeed) -> Connection? {
         connections.first { $0.provider == feed.provider && feed.source.isSameSource(as: $0.source) }
     }
 
-    /// Turns one Mac account on or off here. History is kept either way.
-    func setReceive(_ feed: RefreshCoordinator.MacFeed, _ on: Bool) async {
+    /// Turns one account on or off here. History is kept either way.
+    func setReceive(_ feed: MacFeed, _ on: Bool) async {
         guard let env, env.companion != nil, (connection(of: feed) != nil) != on else { return }
         do {
             if let current = connection(of: feed) {
                 try env.connections.remove(key: current.key)
                 await env.coordinator.remove(current)
-                path.removeAll { $0 == current.key }
+                path.removeAll { connection(key: $0)?.key == current.key }
             } else {
                 try env.connections.upsert(Connection(provider: feed.provider, source: feed.source))
             }
@@ -179,8 +191,11 @@ final class AppModel {
     /// the others from history if the cache was lost. Also drops history past its retention.
     private func syncCacheWithConnections() async {
         guard let env else { return }
+        // Finishes an interrupted migration first, so that no value still to be moved is dropped.
+        let migrated = (try? await env.migrator.migrate()) ?? true
+        if migrated { reloadConnections() }
         let known = env.connections.all()
-        let changed = (try? await env.coordinator.reconcile(known)) ?? false
+        let changed = ((try? await env.coordinator.reconcile(known)) ?? false) || migrated
         try? await env.coordinator.restoreCacheFromHistory(known)
         if changed { reloadWidgets() }
         _ = try? await env.history.prune(now: Date())
@@ -215,7 +230,8 @@ final class AppModel {
 
     func diagnosticsSummary(window: TimeInterval) async -> DiagnosticsSummary? {
         guard let env else { return nil }
-        return DiagnosticsSummary.make(await env.diagnostics.events(), now: Date(), window: window)
+        return DiagnosticsSummary.make(await env.diagnostics.events(), now: Date(), window: window,
+                                       accounts: macFeedsRead == nil ? nil : AccountContribution.list(connections, feeds: macFeeds))
     }
 
     func clearDiagnostics() async {
@@ -229,7 +245,7 @@ final class AppModel {
         case .provider(let p): path = connections(of: p).first.map { [$0.key] } ?? []
         case .connection(let p, let id):
             let key = Connection.key(p, id)
-            path = connection(key: key) == nil ? [] : [key]
+            path = connection(key: key).map { [$0.key] } ?? []
         }
     }
 
@@ -250,6 +266,7 @@ final class AppModel {
     }
 
     private func reloadConnections() {
+        connectionMap = (env?.connections.fileURL.deletingLastPathComponent()).map(ConnectionMap.read) ?? ConnectionMap()
         connections = env?.connections.all() ?? []
     }
 
@@ -259,7 +276,7 @@ final class AppModel {
         guard let env else { return }
         var c = connection
         c.alias = Connection.cleanAlias(alias)
-        _ = try? env.connections.upsert(c)
+        _ = try? env.connections.replace(c)
         reloadConnections()
         reloadWidgets()
     }
@@ -268,7 +285,7 @@ final class AppModel {
         guard let env else { return }
         var c = connection
         c.showInWidget = show
-        _ = try? env.connections.upsert(c)
+        _ = try? env.connections.replace(c)
         reloadConnections()
         reloadWidgets()
     }

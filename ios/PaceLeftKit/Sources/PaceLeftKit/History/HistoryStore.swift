@@ -58,6 +58,65 @@ public actor HistoryStore {
         try modelContext.save()
     }
 
+    /// Moves the history of `from` under the account of `into`, and returns that account's id. Saved in
+    /// batches: a run cut short leaves the rest in place, and running it again moves only the rest.
+    public func mergeConnections(provider: Provider, from: [String], into: String, now: Date) throws -> String {
+        let target = try resolveAccount(provider: provider, connectionId: into, now: now)
+        let p = provider.rawValue
+        do {
+            let accounts = try modelContext.fetch(FetchDescriptor<AccountEntity>(predicate: #Predicate { $0.provider == p }))
+            let kept = accounts.first { $0.id == target }
+            for account in accounts where from.contains(account.connectionId) && account.id != target {
+                let old = account.id
+                var events = FetchDescriptor<RefreshEventEntity>(predicate: #Predicate { $0.accountId == old })
+                events.fetchLimit = Self.batchSize
+                while case let batch = try modelContext.fetch(events), !batch.isEmpty {
+                    for e in batch { e.accountId = target }
+                    try modelContext.save()
+                }
+                var observations = FetchDescriptor<QuotaObservationEntity>(predicate: #Predicate { $0.accountId == old })
+                observations.fetchLimit = Self.batchSize
+                while case let batch = try modelContext.fetch(observations), !batch.isEmpty {
+                    for o in batch { o.accountId = target }
+                    try modelContext.save()
+                }
+                if let kept, kept.plan == nil { kept.plan = account.plan }
+                account.isActive = false
+            }
+            try renumberDefinitions(accountId: target)
+            try modelContext.save()
+        } catch {
+            modelContext.rollback()
+            throw error
+        }
+        return target
+    }
+
+    private static let batchSize = 500
+
+    /// Definition versions count up along an account's own timeline, so two joined timelines need
+    /// counting again.
+    private func renumberDefinitions(accountId: String) throws {
+        var last: [String: (version: Int, fingerprint: String)] = [:]
+        var d = FetchDescriptor<QuotaObservationEntity>(predicate: #Predicate { $0.accountId == accountId },
+                                                        sortBy: [SortDescriptor(\.observedAt), SortDescriptor(\.key)])
+        d.fetchLimit = Self.batchSize
+        var offset = 0
+        while true {
+            d.fetchOffset = offset
+            let batch = try modelContext.fetch(d)
+            guard !batch.isEmpty else { return }
+            for o in batch {
+                let version = last[o.metricId].map { $0.fingerprint == o.definitionFingerprint ? $0.version : $0.version + 1 }
+                    ?? o.quotaDefinitionVersion
+                if o.quotaDefinitionVersion != version { o.quotaDefinitionVersion = version }
+                last[o.metricId] = (version, o.definitionFingerprint)
+            }
+            try modelContext.save()
+            offset += batch.count
+        }
+    }
+
     /// Active account id per connection id.
     public func activeAccountsByConnection() throws -> [String: (provider: Provider, accountId: String)] {
         var out: [String: (provider: Provider, accountId: String)] = [:]

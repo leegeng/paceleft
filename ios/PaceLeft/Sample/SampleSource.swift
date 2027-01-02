@@ -5,6 +5,8 @@ import PaceLeftKit
 /// so the screens work without a Mac. Always labelled as sample data.
 struct SampleSource: CompanionSource {
     static let mac = MacSource(deviceId: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!, deviceName: "Mac mini")
+    /// Signed in to two of the same accounts, but reported them earlier.
+    static let laptop = MacSource(deviceId: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!, deviceName: "MacBook Air")
 
     static let connections: [Connection] = [
         connection(.claude, "a1", "jo***@home.example", String(localized: "Personal"), 0),
@@ -36,8 +38,14 @@ struct SampleSource: CompanionSource {
             ("Plus", 0, [window(.codex, .shortTerm, 18, 4 * hour), window(.codex, .weekly, 55, 5 * day)]),
             ("SuperGrok", 0, [window(.grok, .weekly, 93, day + 2 * hour)]),
         ]
-        return zip(Self.connections, values).map { c, v in
-            CompanionPayload(source: c.source, provider: c.provider, observationId: UUID(), plan: v.plan, observedAt: now.addingTimeInterval(-v.age), windows: v.windows)
+        func payload(_ c: Connection, _ v: (plan: String?, age: TimeInterval, windows: [UsageWindow]), from mac: MacSource, age: TimeInterval) -> CompanionPayload {
+            var source = mac
+            source.account = c.source.account
+            return CompanionPayload(source: source, provider: c.provider, observationId: UUID(), plan: v.plan,
+                                    observedAt: now.addingTimeInterval(-age), windows: v.windows)
         }
+        let all = Array(zip(Self.connections, values))
+        return all.map { payload($0, $1, from: Self.mac, age: $1.age) }
+            + [payload(all[0].0, all[0].1, from: Self.laptop, age: 20 * 60), payload(all[2].0, all[2].1, from: Self.laptop, age: 3 * hour)]
     }
 }

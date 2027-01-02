@@ -13,6 +13,7 @@ public struct CompanionPayload: Codable, Equatable, Sendable {
     /// Larger payloads are refused on both sides.
     public static let maxEncodedBytes = 16 * 1024
     static let maxWindows = 16
+    static let maxPreviousAccountIds = 16
 
     public var schemaVersion: Int
     public var source: MacSource
@@ -23,9 +24,12 @@ public struct CompanionPayload: Codable, Equatable, Sendable {
     /// When the Mac observed these values (not when they were uploaded or received).
     public var observedAt: Date
     public var windows: [UsageWindow]
+    /// Ids this Mac used for the same account before. Optional within schema 1: older Macs don't send
+    /// it and older iPhones ignore it.
+    public var previousAccountIds: [String]?
 
     public init(source: MacSource, provider: Provider, observationId: UUID, plan: String?, observedAt: Date,
-                windows: [UsageWindow]) {
+                windows: [UsageWindow], previousAccountIds: [String]? = nil) {
         schemaVersion = Self.currentSchemaVersion
         self.source = source
         self.provider = provider
@@ -33,6 +37,7 @@ public struct CompanionPayload: Codable, Equatable, Sendable {
         self.plan = plan
         self.observedAt = observedAt
         self.windows = windows
+        self.previousAccountIds = previousAccountIds
     }
 
     public init(_ snapshot: UsageSnapshot, source: MacSource) {
@@ -91,6 +96,10 @@ public struct CompanionPayload: Codable, Equatable, Sendable {
             guard MacAccount.isValidId(account.id), (account.label?.count ?? 0) <= MacAccount.maxLabelLength else {
                 throw DecodeError.invalid("account")
             }
+        }
+        if let previousAccountIds {
+            guard source.account != nil, previousAccountIds.count <= Self.maxPreviousAccountIds,
+                  previousAccountIds.allSatisfy(MacAccount.isValidId) else { throw DecodeError.invalid("previousAccountIds") }
         }
     }
 

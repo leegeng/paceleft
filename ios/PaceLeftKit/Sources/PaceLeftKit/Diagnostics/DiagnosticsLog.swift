@@ -118,6 +118,30 @@ public actor DiagnosticsLog {
     }()
 }
 
+/// The Macs that feed one account and when each last reported. For the Diagnostics screen; the log
+/// itself never holds it.
+public struct AccountContribution: Equatable, Sendable {
+    public var provider: Provider
+    /// Shown on screen only, never in the text report.
+    public var name: String
+    /// Newest first. Empty when no Mac has a record any more.
+    public var macs: [MacReport]
+
+    public init(provider: Provider, name: String, macs: [MacReport]) {
+        self.provider = provider
+        self.name = name
+        self.macs = macs
+    }
+
+    /// One per connection, from the last successful iCloud read.
+    public static func list(_ connections: [Connection], feeds: [MacFeed]) -> [AccountContribution] {
+        connections.ordered().map { c in
+            AccountContribution(provider: c.provider, name: c.displayName,
+                                macs: feeds.first { $0.provider == c.provider && $0.source.isSameSource(as: c.source) }?.macs ?? [])
+        }
+    }
+}
+
 /// Counts over a time window, to see how often refreshes really run.
 public struct DiagnosticsSummary: Equatable, Sendable {
     public struct ProviderCounts: Equatable, Sendable {
@@ -148,8 +172,17 @@ public struct DiagnosticsSummary: Equatable, Sendable {
     public var longestWidgetTimelineGap: TimeInterval?
     /// How those runs' iCloud reads ended. Adds up to less than the runs if iOS ended some early.
     public var widgetReads: [WidgetReadOutcome: Int]
+    /// Which Macs feed each account now, whatever the window. nil when iCloud wasn't read yet.
+    public var accounts: [AccountContribution]?
 
-    public static func make(_ events: [DiagnosticEvent], now: Date, window: TimeInterval = 48 * 3600) -> DiagnosticsSummary {
+    /// "Mac 1", "Mac 2": the same number for the same Mac in every account.
+    public func macLabel(_ mac: MacReport) -> String {
+        let ids = Set((accounts ?? []).flatMap { $0.macs.map(\.deviceId.uuidString) }).sorted()
+        return "Mac \((ids.firstIndex(of: mac.deviceId.uuidString) ?? ids.count) + 1)"
+    }
+
+    public static func make(_ events: [DiagnosticEvent], now: Date, window: TimeInterval = 48 * 3600,
+                            accounts: [AccountContribution]? = nil) -> DiagnosticsSummary {
         let since = now.addingTimeInterval(-window)
         let recent = events.filter { $0.at >= since && $0.at <= now }
         var providers: [Provider: ProviderCounts] = [:]
@@ -190,7 +223,8 @@ public struct DiagnosticsSummary: Equatable, Sendable {
                                   backgroundExpired: expired, lastBackgroundRun: bgTimes.max(),
                                   longestBackgroundGap: longestGap(bgTimes),
                                   widgetTimelineRuns: widgetTimes.count, lastWidgetTimelineRun: widgetTimes.max(),
-                                  longestWidgetTimelineGap: longestGap(widgetTimes), widgetReads: widgetReads)
+                                  longestWidgetTimelineGap: longestGap(widgetTimes), widgetReads: widgetReads,
+                                  accounts: accounts)
     }
 
     private static func longestGap(_ times: [Date]) -> TimeInterval? {
@@ -199,7 +233,7 @@ public struct DiagnosticsSummary: Equatable, Sendable {
     }
 
     /// Plain-text report the user may copy. Contains counts and times only — no secrets, account
-    /// ids or usage values.
+    /// ids or names, Mac names or usage values.
     public func report() -> String {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime]
@@ -228,6 +262,17 @@ public struct DiagnosticsSummary: Equatable, Sendable {
                          + L(" / Mac stopped \(c.stopped) / other \(c.otherErrors)", " / Mac 중단 \(c.stopped) / 기타 \(c.otherErrors)")
                          + (triggers.isEmpty ? "" : " [\(triggers)]")
                          + L(" / last ok \(d(c.lastOk))", " / 마지막 성공 \(d(c.lastOk))"))
+        }
+        if let accounts {
+            var count: [Provider: Int] = [:]
+            for a in accounts {
+                count[a.provider, default: 0] += 1
+                let macs = a.macs.map { L("\(macLabel($0)) last reported \(d($0.observedAt))", "\(macLabel($0)) 마지막 보고 \(d($0.observedAt))") }
+                lines.append(L("\(a.provider.displayName) account \(count[a.provider]!): ", "\(a.provider.displayName) 계정 \(count[a.provider]!): ")
+                             + (macs.isEmpty ? L("no Mac is sending", "보내는 Mac 없음") : macs.joined(separator: " / ")))
+            }
+        } else {
+            lines.append(L("Macs per account: iCloud not read yet", "계정별 Mac: 아직 iCloud를 읽지 않음"))
         }
         return lines.joined(separator: "\n")
     }

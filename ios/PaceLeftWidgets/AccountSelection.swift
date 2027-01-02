@@ -23,8 +23,13 @@ extension WidgetAccount {
 struct WidgetAccountQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [WidgetAccount] {
         let all = [WidgetAccount.none] + Self.all()
-        // Accounts removed in the app since the widget was configured simply drop out.
-        return identifiers.compactMap { id in all.first { $0.id == id } }
+        let map = OverviewProvider.connectionMap(), known = Set(all.map(\.id))
+        // Accounts removed in the app since the widget was configured simply drop out. One merged into
+        // another keeps the id the widget was set up with, under the name of the account that stayed.
+        return identifiers.compactMap { id in
+            let current = map.resolve(id, known: known)
+            return all.first { $0.id == current }.map { WidgetAccount(id: id, title: $0.title) }
+        }
     }
 
     func suggestedEntities() async throws -> [WidgetAccount] { [.none] + Self.all() }
