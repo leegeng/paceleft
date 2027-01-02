@@ -87,6 +87,8 @@ struct AccountSettingsView: View {
     let connectionKey: String
     @Environment(AppModel.self) private var model
     @State private var alias = ""
+    /// As it was when the field was filled: only an edit is saved, even if the account changed meanwhile.
+    @State private var loadedAlias = ""
 
     var body: some View {
         if let connection = model.connection(key: connectionKey) {
@@ -118,7 +120,7 @@ struct AccountSettingsView: View {
                 Text("Widgets show up to the first 4 accounts set to show, unless a widget picks its own accounts in Edit Widget.")
             }
             Section {
-                LabeledContent("Mac", value: connection.source.deviceName)
+                LabeledContent("Mac", value: model.macNames(connection))
                 LabeledContent("Account", value: connection.source.account?.label ?? String(localized: "Account unknown"))
                 if let status = model.state(connection).flatMap({ UsagePresentation.statusText($0, now: model.now) }) {
                     LabeledContent("Status", value: status)
@@ -129,20 +131,24 @@ struct AccountSettingsView: View {
         }
         .brandList()
         .navigationTitle(connection.displayName)
-        .onAppear { alias = connection.alias ?? "" }
+        .onAppear {
+            alias = connection.alias ?? ""
+            loadedAlias = alias
+        }
         .onDisappear { saveAlias() }
         .onSubmit { saveAlias() }
     }
 
     private func saveAlias() {
-        guard let connection = model.connection(key: connectionKey),
+        guard alias != loadedAlias, let connection = model.connection(key: connectionKey),
               Connection.cleanAlias(alias) != connection.alias else { return }
         model.rename(connection, alias: alias)
+        loadedAlias = alias
     }
 }
 
-/// What the Macs put in the user's iCloud private database. Each account
-/// on each Mac is listed with its own switch, off until the user turns it on.
+/// What the Macs put in the user's iCloud private database. Each account is listed once with the Macs
+/// that report it (one that is unknown, once per Mac) and its own switch, off until the user turns it on.
 private struct MacSection: View {
     @Environment(AppModel.self) private var model
 
@@ -160,7 +166,7 @@ private struct MacSection: View {
                 if model.macFeedsRead == false {
                     Text("Couldn't read iCloud. Check that you're signed in and online.").foregroundStyle(Brand.amber)
                 }
-                ForEach(model.macItems, id: \.feed) { item in
+                ForEach(model.macItems, id: \.feed.id) { item in
                     feedRow(item.feed, sending: item.sending)
                 }
             } else {
@@ -175,15 +181,17 @@ private struct MacSection: View {
         .task { await model.discoverMacs() }
     }
 
-    private func feedRow(_ feed: RefreshCoordinator.MacFeed, sending: Bool) -> some View {
+    private func feedRow(_ feed: MacFeed, sending: Bool) -> some View {
         Toggle(isOn: Binding(get: { model.connection(of: feed) != nil }, set: { on in Task { await model.setReceive(feed, on) } })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text([feed.provider.product, feed.plan].compactMap { $0 }.joined(separator: " · "))
                 Text(feed.source.account?.label ?? String(localized: "Account unknown"))
                     .font(.subheadline).foregroundStyle(.secondary)
-                Text(sending ? "\(feed.source.deviceName) · \(UsagePresentation.ageText(feed.observedAt, now: model.now))"
-                             : "\(feed.source.deviceName) · \(String(localized: "Not being sent"))")
-                    .font(.caption).foregroundStyle(.secondary)
+                ForEach(feed.macs) { mac in
+                    Text(sending ? "\(mac.deviceName) · \(UsagePresentation.ageText(mac.observedAt, now: model.now))"
+                                 : "\(mac.deviceName) · \(String(localized: "Not being sent"))")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
         .tint(Brand.mint)

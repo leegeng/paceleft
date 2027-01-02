@@ -49,15 +49,17 @@ struct OverviewProvider: AppIntentTimelineProvider {
         } catch {
             envelope = nil
         }
-        let connections = connectionStore()?.readIfPresent()
-        if let current = envelope, let connections {
-            envelope = CompanionOverlay.apply(macValues, to: current, connections: connections)
+        var connections = connectionStore()?.readIfPresent()
+        var map = connectionMap()
+        if let cached = envelope, let listed = connections {
+            // In memory only: the app saves the same changes when it next runs.
+            (envelope, connections, map) = CompanionOverlay.current(macValues, envelope: cached, connections: listed, map: map)
         }
         let style = ChartStyle.load(from: ChartStyle.sharedDefaults(
             appGroup: Bundle.main.object(forInfoDictionaryKey: "PaceLeftAppGroup") as? String))
         return WidgetTimelinePlanner.entryDates(envelope, now: now).map { date in
             let summaries = WidgetContent.summaries(envelope, connections: connections,
-                                                    selectedKeys: selectedKeys, now: date)
+                                                    selectedKeys: selectedKeys, map: map, now: date)
             // Footer time covers only the accounts this widget shows.
             let last = summaries.compactMap(\.lastSuccessAt).max()
             return OverviewEntry(date: date, summaries: summaries, lastSuccessAt: last,
@@ -86,6 +88,11 @@ struct OverviewProvider: AppIntentTimelineProvider {
             return nil
         }
         return ConnectionStore.appGroup(group)
+    }
+
+    /// Accounts the app merged, so that a widget set up before still finds them.
+    static func connectionMap() -> ConnectionMap {
+        (connectionStore()?.fileURL.deletingLastPathComponent()).map(ConnectionMap.read) ?? ConnectionMap()
     }
 
     static func cache() -> SnapshotCache? {

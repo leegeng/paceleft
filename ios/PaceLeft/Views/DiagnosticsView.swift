@@ -1,8 +1,8 @@
 import PaceLeftKit
 import SwiftUI
 
-/// How often refreshes and background runs really happened. Local only; holds no account names or
-/// usage values.
+/// How often refreshes and background runs really happened, and which Macs feed each account. The log
+/// and the copied text hold no account or Mac names and no usage values.
 struct DiagnosticsView: View {
     @Environment(AppModel.self) private var model
     @State private var hours = 48
@@ -49,6 +49,19 @@ struct DiagnosticsView: View {
                     Text("Times iOS updated the widget on its own or after a refresh. Every widget you add counts separately. A read is skipped when no account is turned on or iCloud isn't set up.")
                 }
 
+                Section {
+                    if let accounts = summary.accounts {
+                        ForEach(Array(accounts.enumerated()), id: \.offset) { _, account in contribution(account, summary) }
+                        if accounts.isEmpty { Text("No account is turned on.").foregroundStyle(.secondary) }
+                    } else {
+                        Text("iCloud hasn't been read yet.").foregroundStyle(.secondary)
+                    }
+                } header: {
+                    Text("Macs by Account")
+                } footer: {
+                    Text("When each Mac last reported an account, as of the last iCloud read. The newest report is shown.")
+                }
+
                 ForEach(Provider.allCases, id: \.self) { p in
                     if let c = summary.providers[p] {
                         Section(p.displayName) {
@@ -72,7 +85,7 @@ struct DiagnosticsView: View {
                     }
                     Button("Clear Diagnostics", role: .destructive) { confirmClear = true }
                 } footer: {
-                    Text("A record of refresh results kept only on this device. It contains no account names or usage values. iOS decides when and how often background runs happen.")
+                    Text("A record of refresh results kept only on this device. The copied text contains no account names, Mac names or usage values; Macs appear as Mac 1, Mac 2. iOS decides when and how often background runs happen.")
                 }
             } else {
                 ProgressView()
@@ -81,10 +94,28 @@ struct DiagnosticsView: View {
         .brandList()
         .navigationTitle("Diagnostics")
         .task(id: hours) { await load() }
+        .onChange(of: model.macFeeds) { Task { await load() } }
         .refreshable { await load() }
         .confirmationDialog("Clear diagnostics?", isPresented: $confirmClear, titleVisibility: .visible) {
             Button("Clear", role: .destructive) {
                 Task { await model.clearDiagnostics(); await load() }
+            }
+        }
+    }
+
+    private func contribution(_ account: AccountContribution, _ summary: DiagnosticsSummary) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(account.name)
+            if account.macs.isEmpty {
+                Text("No Mac is sending").font(.subheadline).foregroundStyle(Brand.amber)
+            }
+            ForEach(account.macs) { mac in
+                LabeledContent {
+                    Text(UsagePresentation.ageText(mac.observedAt, now: summary.now))
+                } label: {
+                    Text(verbatim: "\(mac.deviceName) (\(summary.macLabel(mac)))")
+                }
+                    .font(.subheadline).foregroundStyle(.secondary)
             }
         }
     }

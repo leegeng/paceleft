@@ -56,16 +56,20 @@ public enum WidgetContent {
     /// cached state is shown.
     ///
     /// `selectedKeys` is a widget's own account choice (`Connection.key`s, in the order picked). When
-    /// non-empty it replaces the app's "show in widget" setting; keys of removed accounts are skipped.
+    /// non-empty it replaces the app's "show in widget" setting; keys of removed accounts are skipped, and
+    /// those of accounts merged into another one (`map`) show that one.
     public static func summaries(_ envelope: SnapshotEnvelope?, connections: [Connection]? = nil,
-                                 selectedKeys: [String]? = nil, now: Date) -> [WidgetProviderSummary] {
+                                 selectedKeys: [String]? = nil, map: ConnectionMap = ConnectionMap(),
+                                 now: Date) -> [WidgetProviderSummary] {
         guard let envelope else { return [] }
         let connected = envelope.providers
         if let selectedKeys, !selectedKeys.isEmpty {
             let byKey = Dictionary(connected.map { ($0.connectionKey, $0) }, uniquingKeysWith: { a, _ in a })
             let known = connections.map { Dictionary($0.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a }) }
             var seen: Set<String> = []
+            let listed = Set(known.map { Array($0.keys) } ?? Array(byKey.keys))
             return selectedKeys
+                .map { map.resolve($0, known: listed) }
                 .filter { seen.insert($0).inserted }
                 .compactMap { key -> WidgetProviderSummary? in
                     // With a connection list, a key that is no longer listed was disconnected.

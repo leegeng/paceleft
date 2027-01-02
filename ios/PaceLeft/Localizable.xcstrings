@@ -90,13 +90,12 @@
         }
       }
     },
-    "A record of refresh results kept only on this device. It contains no account names or usage values. iOS decides when and how often background runs happen." : {
-      "extractionState" : "manual",
+    "A record of refresh results kept only on this device. The copied text contains no account names, Mac names or usage values; Macs appear as Mac 1, Mac 2. iOS decides when and how often background runs happen." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "새로고침 결과를 이 기기에만 남긴 기록입니다. 계정 이름과 사용량 값은 들어 있지 않습니다. 백그라운드 실행 시점과 횟수는 iOS가 정합니다."
+            "value" : "이 기기에만 보관하는 새로고침 기록입니다. 복사한 텍스트에는 계정 이름, Mac 이름, 사용량 값이 없고 Mac은 Mac 1, Mac 2로 표시됩니다. 백그라운드 실행 시점과 횟수는 iOS가 정합니다."
           }
         }
       }
@@ -494,6 +493,16 @@
         }
       }
     },
+    "iCloud hasn't been read yet." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 iCloud를 읽지 않았습니다."
+          }
+        }
+      }
+    },
     "iCloud Read Failed" : {
       "localizations" : {
         "ko" : {
@@ -622,6 +631,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac이 보내기를 멈춤"
+          }
+        }
+      }
+    },
+    "Macs by Account" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "계정별 Mac"
+          }
+        }
+      }
+    },
+    "No account is turned on." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜진 계정이 없습니다."
+          }
+        }
+      }
+    },
+    "No Mac is sending" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보내는 Mac 없음"
           }
         }
       }
@@ -1069,6 +1108,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "사용량 기록은 이 기기에만 저장합니다."
+          }
+        }
+      }
+    },
+    "When each Mac last reported an account, as of the last iCloud read. The newest report is shown." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 iCloud 읽기 기준으로 각 Mac이 계정을 마지막으로 보고한 시각입니다. 가장 최근에 보고된 값을 표시합니다."
           }
         }
       }

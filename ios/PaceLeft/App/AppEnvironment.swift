@@ -9,6 +9,7 @@ struct AppEnvironment: Sendable {
     let cache: SnapshotCache
     let diagnostics: DiagnosticsLog
     let connections: ConnectionStore
+    let migrator: ConnectionMigrator
     /// The user's iCloud private database. nil in builds without an iCloud container: CloudKit is
     /// never touched there.
     let companion: CompanionSource?
@@ -35,9 +36,12 @@ struct AppEnvironment: Sendable {
         let history = HistoryStore(modelContainer: container)
         let cache = SnapshotCache(directory: directory)
         let diagnostics = DiagnosticsLog.inDirectory(directory)
-        return AppEnvironment(coordinator: RefreshCoordinator(history: history, cache: cache, diagnostics: diagnostics),
+        let connections = ConnectionStore(directory: directory)
+        let migrator = ConnectionMigrator(connections: connections, history: history, cache: cache)
+        return AppEnvironment(coordinator: RefreshCoordinator(history: history, cache: cache, diagnostics: diagnostics,
+                                                              migrator: migrator),
                               history: history, cache: cache, diagnostics: diagnostics,
-                              connections: ConnectionStore(directory: directory), companion: companion, isMock: isMock)
+                              connections: connections, migrator: migrator, companion: companion, isMock: isMock)
     }
 
     /// App Group container when provisioned (device builds with a team), else Application Support.

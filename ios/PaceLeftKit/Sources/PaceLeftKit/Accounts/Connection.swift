@@ -15,13 +15,18 @@ public struct MacSource: Codable, Hashable, Sendable {
         self.account = account
     }
 
-    /// The same account on the same Mac, whatever their names are now.
+    /// The same account of one provider, on whichever Mac. Where the account is unknown, the same Mac:
+    /// two Macs' unknown accounts are never taken for one.
     public func isSameSource(as other: MacSource) -> Bool {
-        deviceId == other.deviceId && account?.id == other.account?.id
+        switch (account?.id, other.account?.id) {
+        case let (a?, b?): a == b
+        case (nil, nil): deviceId == other.deviceId
+        default: false
+        }
     }
 }
 
-/// One account shown on this device: a provider's account as one Mac observes it. Several may exist
+/// One account shown on this device: a provider's account as the Macs observe it. Several may exist
 /// per provider (e.g. work / personal). Holds no secret: the alias is a user-chosen label, at first
 /// the masked account name the Mac sent.
 public struct Connection: Codable, Hashable, Sendable, Identifiable {
@@ -33,7 +38,8 @@ public struct Connection: Codable, Hashable, Sendable, Identifiable {
     public var alias: String?
     public var createdAt: Date
     public var showInWidget: Bool
-    /// The Mac and account whose values this connection shows.
+    /// The account whose values this connection shows, and the Mac it was turned on with. Other Macs
+    /// with the same account feed it too.
     public var source: MacSource
 
     /// Labelled with the account (else the Mac's name) until the user renames it.
@@ -44,6 +50,12 @@ public struct Connection: Codable, Hashable, Sendable, Identifiable {
         self.createdAt = createdAt
         showInWidget = true
         self.source = source
+    }
+
+    /// Whether the alias is still one given automatically. Cleared by the user (nil) is a choice too.
+    var hasDefaultAlias: Bool {
+        guard let alias else { return false }
+        return alias == Connection.cleanAlias(source.account?.label) || alias == Connection.cleanAlias(source.deviceName)
     }
 
     /// Unique across providers: "claude:<id>".
@@ -115,18 +127,31 @@ public struct ConnectionStore: Sendable {
         try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
 
+    /// Read, change and save in one go: the UI and a migration may both change the list.
+    private static let lock = NSLock()
+
+    @discardableResult
+    public func update(_ change: ([Connection]) throws -> [Connection]) throws -> [Connection] {
+        try Self.lock.withLock {
+            let list = try change(all()).ordered()
+            try save(list)
+            return list
+        }
+    }
+
     @discardableResult
     public func upsert(_ connection: Connection) throws -> [Connection] {
-        var list = all().filter { $0.key != connection.key }
-        list.append(connection)
-        try save(list)
-        return list.ordered()
+        try update { $0.filter { $0.key != connection.key } + [connection] }
+    }
+
+    /// Saves a changed connection, unless it was removed or merged into another one meanwhile.
+    @discardableResult
+    public func replace(_ connection: Connection) throws -> [Connection] {
+        try update { $0.map { $0.key == connection.key ? connection : $0 } }
     }
 
     @discardableResult
     public func remove(key: String) throws -> [Connection] {
-        let list = all().filter { $0.key != key }
-        try save(list)
-        return list
+        try update { $0.filter { $0.key != key } }
     }
 }

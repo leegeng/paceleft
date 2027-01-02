@@ -73,6 +73,21 @@ public struct SnapshotCache: Sendable {
         return try result.get()
     }
 
+    /// Changes the file in place, if there is one and the change makes a difference.
+    func update(generatedAt: Date, _ change: (SnapshotEnvelope) -> SnapshotEnvelope) throws {
+        var failure: Error?
+        coordinate(writing: true) { url in
+            do {
+                guard let envelope = try self.readUncoordinated(url) else { return }
+                var changed = change(envelope)
+                guard changed != envelope else { return }
+                changed.generatedAt = max(envelope.generatedAt, generatedAt)
+                try self.writeUncoordinated(changed, to: url)
+            } catch { failure = error }
+        }
+        if let failure { throw failure }
+    }
+
     /// Replaces the whole file (used when rebuilding from canonical history).
     public func replace(with envelope: SnapshotEnvelope) throws {
         var failure: Error?

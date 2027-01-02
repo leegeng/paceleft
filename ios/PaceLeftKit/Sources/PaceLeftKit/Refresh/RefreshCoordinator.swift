@@ -9,40 +9,29 @@ public actor RefreshCoordinator {
     private let history: HistoryStore
     private let cache: SnapshotCache
     private let diagnostics: DiagnosticsLog?
+    private let migrator: ConnectionMigrator?
     private let now: @Sendable () -> Date
 
-    public init(history: HistoryStore, cache: SnapshotCache, diagnostics: DiagnosticsLog? = nil,
+    public init(history: HistoryStore, cache: SnapshotCache, diagnostics: DiagnosticsLog? = nil, migrator: ConnectionMigrator? = nil,
                 freshForSeconds: Int = FreshnessEvaluator.freshForSeconds, now: @escaping @Sendable () -> Date = { Date() }) {
         self.history = history
         self.cache = cache
         self.diagnostics = diagnostics
+        self.migrator = migrator
         self.freshForSeconds = freshForSeconds
         self.now = now
     }
 
     // MARK: Refresh
 
-    /// One account's values on one Mac, as last read from iCloud.
-    public struct MacFeed: Sendable, Hashable {
-        public var provider: Provider
-        public var source: MacSource
-        public var observedAt: Date
-        public var plan: String?
-
-        public init(provider: Provider, source: MacSource, observedAt: Date, plan: String? = nil) {
-            self.provider = provider
-            self.source = source
-            self.observedAt = observedAt
-            self.plan = plan
-        }
-    }
-
     public struct Result: Sendable {
         /// States published, one per connection.
         public var states: [ProviderState] = []
         /// Connections whose account the Mac could tell only later. The caller saves them.
         public var updated: [Connection] = []
-        /// Every Mac account iCloud holds, for choosing what to receive. None is shown on its own.
+        /// The saved connection list was changed (accounts merged or moved to a new id).
+        public var migrated = false
+        /// Every account iCloud holds, for choosing what to receive. None is shown on its own.
         public var feeds: [MacFeed] = []
         /// false when iCloud couldn't be read (then `feeds` is empty, not "no Macs").
         public var succeeded = true
@@ -51,8 +40,8 @@ public actor RefreshCoordinator {
     /// Reads every Mac's latest observations and publishes them for `connections`. Others are only
     /// listed in `feeds`: the user turns each one on. History keeps each Mac observation once, under
     /// the Mac's observation id, with the time the Mac observed it. When iCloud can't be read the
-    /// connections show the error and keep their last values; one whose record is no longer in
-    /// iCloud keeps its last values with a "stopped sending" error.
+    /// connections show the error and keep their last values; one that no Mac has a record for
+    /// any more keeps its last values with a "stopped sending" error.
     public func refresh(from source: CompanionSource, connections: [Connection],
                         trigger: RefreshTrigger = .manual) async -> Result {
         let attemptedAt = now()
@@ -67,10 +56,17 @@ public actor RefreshCoordinator {
             return Result(states: states, succeeded: false)
         }
         var result = Result()
-        result.feeds = Self.feeds(payloads)
+        let macs = MacDirectory(payloads)
+        result.feeds = macs.feeds
+        var connections = connections
+        if let migrator {
+            // A run that failed partway may have saved the list already, so that is read again too.
+            do { result.migrated = try await migrator.migrate(payloads) } catch { result.migrated = true }
+            if result.migrated, let saved = await migrator.current() { connections = saved }
+        }
         for original in connections {
             var c = original
-            if let source = accountNowKnown(c, feeds: result.feeds, connections: connections) {
+            if let source = accountNowKnown(c, macs, feeds: result.feeds, connections: connections + result.updated) {
                 if c.alias == Connection.cleanAlias(c.source.deviceName), let label = source.account?.label {
                     c.alias = Connection.cleanAlias(label)
                 }
@@ -78,9 +74,8 @@ public actor RefreshCoordinator {
                 result.updated.append(c)
             }
             let accountId = await accountId(c, attemptedAt)
-            guard let payload = payloads.filter({ $0.provider == c.provider && $0.source.isSameSource(as: c.source) })
-                    .max(by: { $0.observedAt < $1.observedAt }) else {
-                // iCloud was read and this record is gone: the Mac stopped sending and removed it.
+            guard let payload = macs.newest(c.provider, c.source) else {
+                // iCloud was read and no Mac has a record: all of them stopped sending and removed it.
                 result.states.append(await fail(c, accountId: accountId, SafeError(code: .sourceStopped), attemptedAt, trigger))
                 continue
             }
@@ -99,28 +94,17 @@ public actor RefreshCoordinator {
         return result
     }
 
-    private static func feeds(_ payloads: [CompanionPayload]) -> [MacFeed] {
-        var feeds: [MacFeed] = []
-        // The newest name a Mac reported wins if it was renamed.
-        for p in payloads.sorted(by: { $0.observedAt < $1.observedAt }) {
-            feeds.removeAll { $0.provider == p.provider && $0.source.isSameSource(as: p.source) }
-            feeds.append(MacFeed(provider: p.provider, source: p.source, observedAt: p.observedAt, plan: p.plan))
-        }
-        return feeds.sorted {
-            let a = ($0.source.deviceName, $0.provider.rawValue, $0.source.account?.label ?? "")
-            return a < ($1.source.deviceName, $1.provider.rawValue, $1.source.account?.label ?? "")
-        }
-    }
-
     /// A connection turned on while the Mac couldn't tell the account takes the account once the
     /// Mac can, if there is only one it can be. With several it isn't guessed: the user picks.
-    private func accountNowKnown(_ c: Connection, feeds: [MacFeed], connections: [Connection]) -> MacSource? {
+    private func accountNowKnown(_ c: Connection, _ macs: MacDirectory, feeds: [MacFeed], connections: [Connection]) -> MacSource? {
         guard c.source.account == nil,
               !feeds.contains(where: { $0.provider == c.provider && $0.source.isSameSource(as: c.source) }) else { return nil }
-        let options = feeds.filter { $0.provider == c.provider && $0.source.deviceId == c.source.deviceId }
-        guard options.count == 1, let feed = options.first,
-              !connections.contains(where: { $0.provider == feed.provider && $0.source.isSameSource(as: feed.source) }) else { return nil }
-        return feed.source
+        let options = feeds.filter { f in f.provider == c.provider && f.macs.contains { $0.deviceId == c.source.deviceId } }
+        guard options.count == 1, let feed = options.first, let mac = feed.macs.first(where: { $0.deviceId == c.source.deviceId }),
+              !connections.contains(where: {
+                  $0.provider == feed.provider && macs.resolve($0.provider, $0.source).isSameSource(as: feed.source)
+              }) else { return nil }
+        return MacSource(deviceId: mac.deviceId, deviceName: mac.deviceName, account: feed.source.account)
     }
 
     private func accountId(_ c: Connection, _ at: Date) async -> String {
