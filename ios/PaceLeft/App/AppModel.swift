@@ -133,7 +133,8 @@ final class AppModel {
         guard discover || !connections.isEmpty else { return false }
         let result = await env.coordinator.refresh(from: source, connections: connections, trigger: trigger)
         for c in result.updated { _ = try? env.connections.replace(c) }
-        if result.migrated || !result.updated.isEmpty { reloadConnections() }
+        // Always: another refresh may have merged accounts while this one ran.
+        reloadConnections()
         if result.succeeded { macFeeds = result.feeds }
         macFeedsRead = result.succeeded
         return !result.states.isEmpty

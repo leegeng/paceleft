@@ -280,6 +280,71 @@ struct ConnectionMigrationTests {
         #expect(try await phone.history.observations(accountId: accountId).count == 12)
     }
 
+    /// Holds every read until `count` refreshes are reading, so that all start from the same old list.
+    private actor OverlappingSource: CompanionSource {
+        private let payloads: [CompanionPayload]
+        private let count: Int
+        private var waiting: [CheckedContinuation<Void, Never>] = []
+
+        init(_ payloads: [CompanionPayload], count: Int) {
+            self.payloads = payloads
+            self.count = count
+        }
+
+        func fetchAll() async throws(CompanionSyncError) -> [CompanionPayload] {
+            await withCheckedContinuation { waiting.append($0) }
+            return payloads
+        }
+
+        /// Lets the reads go once all have started.
+        func release() async {
+            while waiting.count < count { await Task.yield() }
+            waiting.forEach { $0.resume() }
+            waiting = []
+        }
+    }
+
+    @Test func overlappingRefreshesLeaveNothingOfAMergedConnection() async throws {
+        let phone = try Phone()
+        let (kept, merged, accountId) = try await twoCards(phone)
+        let payloads = shared // new observation ids each time
+        let coordinator = phone.coordinator(), source = OverlappingSource(payloads, count: 2)
+        // The merged one first: it would take the new observation before the kept one could.
+        async let first = coordinator.refresh(from: source, connections: [merged, kept])
+        async let second = coordinator.refresh(from: source, connections: [merged, kept])
+        await source.release()
+        let results = await [first, second]
+
+        #expect(results.filter(\.migrated).count == 1) // the other one had nothing left to do
+        for result in results {
+            #expect(result.states.map(\.connectionId) == [kept.id] && result.states.map(\.accountId) == [accountId])
+        }
+        #expect(phone.store.all().map(\.id) == [kept.id] && phone.backups.count == 1)
+        #expect(try phone.cache.read()?.providers.map(\.connectionKey) == [kept.key])
+        #expect(try phone.cache.read()?.providers.first?.snapshot?.primary(.shortTerm)?.usedPercent == 80)
+
+        // One active account, holding all earlier observations and the new one.
+        let active = try await phone.history.activeAccountsByConnection()
+        #expect(active.keys.sorted() == [kept.id] && active[kept.id]?.accountId == accountId)
+        let rows = try await phone.history.observations(accountId: accountId)
+        #expect(rows.count == 14 && Set(rows.map { "\($0.observationId)\($0.metricId)" }).count == 14)
+        #expect(rows.contains { $0.observationId == payloads[1].observationId })
+        #expect(try await phone.history.eventCount(accountId: accountId) == 7)
+        #expect(try await phone.history.eventCount() == 7)
+    }
+
+    @Test func aFailedReadWithTheOldListLeavesNothingOfAMergedConnection() async throws {
+        let phone = try Phone()
+        let (kept, merged, _) = try await twoCards(phone)
+        #expect(try await phone.migrator().migrate(shared))
+        let source = FakeCompanionSource()
+        source.fail(.unavailable)
+        let result = await phone.coordinator().refresh(from: source, connections: [merged, kept])
+        #expect(!result.succeeded && result.states.map(\.connectionId) == [kept.id])
+        #expect(try phone.cache.read()?.providers.map(\.connectionKey) == [kept.key])
+        #expect(try await phone.history.activeAccountsByConnection().keys.sorted() == [kept.id])
+    }
+
     @Test func joinedHistoryCountsDefinitionVersionsAlongOneTimeline() async throws {
         let h = HistoryStore(modelContainer: try HistorySchema.inMemoryContainer())
         let a = try await h.resolveAccount(provider: .codex, connectionId: "a", now: t0)

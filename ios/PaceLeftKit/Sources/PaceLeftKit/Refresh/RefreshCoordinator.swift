@@ -29,7 +29,8 @@ public actor RefreshCoordinator {
         public var states: [ProviderState] = []
         /// Connections whose account the Mac could tell only later. The caller saves them.
         public var updated: [Connection] = []
-        /// The saved connection list was changed (accounts merged or moved to a new id).
+        /// This refresh changed the saved connection list (accounts merged or moved to a new id). One
+        /// at the same time may have changed it instead, so callers read the list again either way.
         public var migrated = false
         /// Every account iCloud holds, for choosing what to receive. None is shown on its own.
         public var feeds: [MacFeed] = []
@@ -41,7 +42,8 @@ public actor RefreshCoordinator {
     /// listed in `feeds`: the user turns each one on. History keeps each Mac observation once, under
     /// the Mac's observation id, with the time the Mac observed it. When iCloud can't be read the
     /// connections show the error and keep their last values; one that no Mac has a record for
-    /// any more keeps its last values with a "stopped sending" error.
+    /// any more keeps its last values with a "stopped sending" error. With a migrator, the saved
+    /// connection list is used instead of `connections` whenever it can be read.
     public func refresh(from source: CompanionSource, connections: [Connection],
                         trigger: RefreshTrigger = .manual) async -> Result {
         let attemptedAt = now()
@@ -50,7 +52,7 @@ public actor RefreshCoordinator {
             payloads = try await source.fetchAll()
         } catch {
             var states: [ProviderState] = []
-            for c in connections {
+            for c in await migrator?.current() ?? connections {
                 states.append(await fail(c, accountId: await accountId(c, attemptedAt), error.safeError, attemptedAt, trigger))
             }
             return Result(states: states, succeeded: false)
@@ -60,9 +62,11 @@ public actor RefreshCoordinator {
         result.feeds = macs.feeds
         var connections = connections
         if let migrator {
-            // A run that failed partway may have saved the list already, so that is read again too.
             do { result.migrated = try await migrator.migrate(payloads) } catch { result.migrated = true }
-            if result.migrated, let saved = await migrator.current() { connections = saved }
+            // Always the saved list: a run that failed partway may have changed it, and so may another
+            // refresh that migrated while this one waited (then there was nothing left to do here).
+            // A connection that is gone would get a new history account and its cached state back.
+            if let saved = await migrator.current() { connections = saved }
         }
         for original in connections {
             var c = original
