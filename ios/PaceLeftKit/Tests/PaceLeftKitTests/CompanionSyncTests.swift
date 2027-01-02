@@ -165,7 +165,7 @@ struct CompanionSyncTests {
         let a = cli.account(salt)
         #expect(a.id == cli.account(salt).id)
         #expect(a.label == "So***@work.example" && MacAccount.isValidId(a.id))
-        #expect(a.id != cli.account(SubjectHasher(salt: Data(repeating: 8, count: 32))).id) // differs per Mac
+        #expect(a.id != cli.account(SubjectHasher(salt: Data(repeating: 8, count: 32))).id) // differs per salt
 
         func codex(_ workspace: String, _ name: String) throws -> MacAccount {
             try #require(AccountIdentity.codexAccount(Data("""

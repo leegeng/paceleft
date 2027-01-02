@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Holds quota values only: plan name, windows (percentages, reset times) and when the Mac
 /// observed them, plus which Mac (a random id made on it and the name the user gave it) and which
-/// account there (a hash salted on that Mac and a masked email), so the iPhone can keep accounts
+/// account (a salted hash and a masked email), so the iPhone can keep accounts
 /// apart and let the user choose what to receive. Never credentials, provider account ids, full
 /// email addresses, prompts, transcripts, paths or raw payloads. Stored encrypted in the user's iCloud
 /// private database.
@@ -13,7 +13,7 @@ public struct CompanionPayload: Codable, Equatable, Sendable {
     /// Larger payloads are refused on both sides.
     public static let maxEncodedBytes = 16 * 1024
     static let maxWindows = 16
-    static let maxPreviousAccountIds = 16
+    public static let maxPreviousAccountIds = 16
 
     public var schemaVersion: Int
     public var source: MacSource
@@ -40,9 +40,17 @@ public struct CompanionPayload: Codable, Equatable, Sendable {
         self.previousAccountIds = previousAccountIds
     }
 
-    public init(_ snapshot: UsageSnapshot, source: MacSource) {
+    public init(_ snapshot: UsageSnapshot, source: MacSource, previousAccountIds: [String]? = nil) {
         self.init(source: source, provider: snapshot.provider, observationId: snapshot.id, plan: snapshot.plan,
-                  observedAt: snapshot.fetchedAt, windows: snapshot.windows)
+                  observedAt: snapshot.fetchedAt, windows: snapshot.windows, previousAccountIds: previousAccountIds)
+    }
+
+    /// What to write over `stored`, the same Mac's record for the same account; nil when it already
+    /// says everything. The newer values stay, and always name the account's earlier ids.
+    func update(of stored: CompanionPayload) -> CompanionPayload? {
+        var next = stored.observedAt >= observedAt ? stored : self
+        next.previousAccountIds = previousAccountIds ?? stored.previousAccountIds
+        return next == stored ? nil : next
     }
 
     /// The snapshot this device stores, under its own local account id.

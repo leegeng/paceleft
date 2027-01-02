@@ -1,7 +1,7 @@
 import Foundation
 
 /// Which account a Mac's values belong to, in a form that can be stored and sent: an opaque id
-/// (hash salted on that Mac) and a masked label to tell accounts apart. Never the provider's
+/// (salted hash, see `SubjectHasher`) and a masked label to tell accounts apart. Never the provider's
 /// account id or a full email address.
 public struct MacAccount: Codable, Hashable, Sendable {
     public static let maxLabelLength = 64
@@ -24,6 +24,8 @@ public struct MacAccount: Codable, Hashable, Sendable {
 public struct AccountIdentity: Equatable, Sendable {
     /// Distinguishes account and workspace: the same person's work and personal plans differ.
     public var subject: String
+    /// The first part of `subject`.
+    public var provider: Provider? { subject.split(separator: "|").first.flatMap { Provider(rawValue: String($0)) } }
     public var email: String?
     public var organization: String?
 

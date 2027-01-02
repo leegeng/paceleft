@@ -5,8 +5,9 @@ import Foundation
 /// The user's iCloud private database as the link between the Mac app and the iPhone. One record per
 /// Mac, provider and account in a custom zone (`<Mac id>.<provider>.<account hash>`, without the last
 /// part when the account is unknown). The payload sits in an encrypted field, so Apple stores it
-/// end-to-end encrypted when the account allows. No public database, no sharing, no server of ours.
-public actor CompanionCloudStore: CompanionSource {
+/// end-to-end encrypted when the account allows. One more record holds the salt the user's Macs share
+/// (`SharedSalt`). No public database, no sharing, no server of ours.
+public actor CompanionCloudStore: CompanionSource, CompanionCloud {
     public static let zoneName = "PaceLeft"
     public static let recordType = "UsageObservation"
     static let payloadKey = "payload"
@@ -29,18 +30,12 @@ public actor CompanionCloudStore: CompanionSource {
 
     private var database: CKDatabase { CKContainer(identifier: containerIdentifier).privateCloudDatabase }
     private var zoneID: CKRecordZone.ID { CKRecordZone.ID(zoneName: Self.zoneName, ownerName: CKCurrentUserDefaultName) }
-    private func recordID(_ device: UUID, _ provider: Provider, _ accountId: String?) -> CKRecord.ID {
-        CKRecord.ID(recordName: Self.recordName(device, provider, accountId), zoneID: zoneID)
-    }
-
-    static func recordName(_ device: UUID, _ provider: Provider, _ accountId: String?) -> String {
-        ([device.uuidString, provider.rawValue] + [accountId].compactMap { $0 }).joined(separator: ".")
-    }
+    private func recordID(_ name: String) -> CKRecord.ID { CKRecord.ID(recordName: name, zoneID: zoneID) }
 
     /// The payload of a record, if it is valid and filed under its own Mac, provider and account.
     static func payload(_ data: Data, recordName: String) -> CompanionPayload? {
         guard let p = try? CompanionPayload.decode(data),
-              recordName == Self.recordName(p.source.deviceId, p.provider, p.source.account?.id) else { return nil }
+              recordName == CompanionRecordName.usage(p.source.deviceId, p.provider, p.source.account?.id) else { return nil }
         return p
     }
 
@@ -78,33 +73,18 @@ public actor CompanionCloudStore: CompanionSource {
 
     // MARK: Send (Mac)
 
-    /// Saves the payload unless the stored one is the same or newer. Returns true when it wrote.
     @discardableResult
     public func upload(_ payload: CompanionPayload) async throws(CompanionSyncError) -> Bool {
         try await requireAccount()
-        let data: Data
-        do { data = try payload.encoded() } catch { throw .failed(code: -1) }
         try await ensureZone()
-        let id = recordID(payload.source.deviceId, payload.provider, payload.source.account?.id)
+        let id = recordID(CompanionRecordName.usage(payload.source.deviceId, payload.provider, payload.source.account?.id))
         do {
-            let record: CKRecord
-            do {
-                record = try await database.record(for: id)
-                if let existing = record.encryptedValues[Self.payloadKey] as? Data,
-                   let stored = try? CompanionPayload.decode(existing, expected: payload.provider),
-                   stored.observedAt >= payload.observedAt { return false }
-            } catch let ck as CKError where ck.code == .unknownItem {
-                record = CKRecord(recordType: Self.recordType, recordID: id)
-            }
-            record.encryptedValues[Self.payloadKey] = data
-            _ = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged)
+            let wrote = try await write(payload, to: id)
             if payload.source.account != nil, !unknownRemoved.contains(payload.provider) {
-                let old = recordID(payload.source.deviceId, payload.provider, nil)
-                if (try? await database.modifyRecords(saving: [], deleting: [old])) != nil { unknownRemoved.insert(payload.provider) }
+                let old = recordID(CompanionRecordName.usage(payload.source.deviceId, payload.provider, nil))
+                if (try? await delete([old])) != nil { unknownRemoved.insert(payload.provider) }
             }
-            return true
-        } catch let ck as CKError where ck.code == .serverRecordChanged {
-            return false // another device wrote first; its value wins this round
+            return wrote
         } catch let error as CompanionSyncError {
             throw error
         } catch {
@@ -112,19 +92,51 @@ public actor CompanionCloudStore: CompanionSource {
         }
     }
 
-    /// Removes what one Mac stored in iCloud. Other Macs' records stay.
-    public func deleteAll(device: UUID) async throws(CompanionSyncError) {
+    private func write(_ payload: CompanionPayload, to id: CKRecord.ID) async throws -> Bool {
+        for _ in 0..<3 {
+            let record: CKRecord
+            var next = payload
+            do {
+                record = try await database.record(for: id)
+                if let data = record.encryptedValues[Self.payloadKey] as? Data,
+                   let stored = try? CompanionPayload.decode(data, expected: payload.provider) {
+                    guard let update = payload.update(of: stored) else { return false }
+                    next = update
+                }
+            } catch let ck as CKError where ck.code == .unknownItem {
+                record = CKRecord(recordType: Self.recordType, recordID: id)
+            }
+            do { record.encryptedValues[Self.payloadKey] = try next.encoded() } catch { throw CompanionSyncError.failed(code: -1) }
+            // false: written by someone else since it was read. Look again.
+            if try await save(record) { return true }
+        }
+        throw CompanionSyncError.unavailable
+    }
+
+    public func recordNames() async throws(CompanionSyncError) -> [String] {
         try await requireAccount()
+        var names: Set<String> = []
         do {
-            var names: [CKRecord.ID] = []
             var token: CKServerChangeToken?
             while true {
                 let page = try await database.recordZoneChanges(inZoneWith: zoneID, since: token, desiredKeys: [])
-                names += page.modificationResultsByID.keys.filter { $0.recordName.hasPrefix(device.uuidString + ".") }
+                names.formUnion(page.modificationResultsByID.keys.map(\.recordName))
+                names.subtract(page.deletions.map(\.recordID.recordName))
                 token = page.changeToken
                 if !page.moreComing { break }
             }
-            if !names.isEmpty { try await delete(names) }
+        } catch let ck as CKError where ck.code == .zoneNotFound {
+            return []
+        } catch {
+            throw Self.map(error)
+        }
+        return names.sorted()
+    }
+
+    public func deleteRecords(_ names: [String]) async throws(CompanionSyncError) {
+        try await requireAccount()
+        do {
+            try await delete(names.map(recordID))
         } catch let ck as CKError where ck.code == .zoneNotFound {
             return
         } catch {
@@ -132,19 +144,61 @@ public actor CompanionCloudStore: CompanionSource {
         }
     }
 
-    /// Removes one account's record of one Mac.
-    public func delete(device: UUID, provider: Provider, accountId: String?) async throws(CompanionSyncError) {
+    // MARK: Shared salt (Mac)
+
+    public func readSalt() async throws(CompanionSyncError) -> Data? {
         try await requireAccount()
+        // With the zone in place, "unknown item" is the only answer that means there is no salt.
+        try await ensureZone()
+        let record: CKRecord
         do {
-            try await delete([recordID(device, provider, accountId)])
-        } catch let ck as CKError where ck.code == .zoneNotFound {
-            return
+            record = try await database.record(for: recordID(SharedSalt.recordName))
+        } catch let ck as CKError where ck.code == .unknownItem {
+            return nil
+        } catch {
+            if let ck = error as? CKError, ck.code == .zoneNotFound || ck.code == .userDeletedZone { zoneReady = false }
+            throw Self.map(error)
+        }
+        guard let data = record.encryptedValues[Self.payloadKey] as? Data, let salt = SharedSalt.decode(data) else {
+            throw .failed(code: -2) // there is one, but it can't be read: never replace it
+        }
+        return salt
+    }
+
+    public func createSalt(_ salt: Data) async throws(CompanionSyncError) -> Bool {
+        try await requireAccount()
+        try await ensureZone()
+        // A new record has no change tag, so the server refuses it if the name is taken.
+        let record = CKRecord(recordType: Self.recordType, recordID: recordID(SharedSalt.recordName))
+        do {
+            record.encryptedValues[Self.payloadKey] = try SharedSalt.encode(salt)
+            return try await save(record)
         } catch {
             throw Self.map(error)
         }
     }
 
     // MARK: Helpers
+
+    /// Saves one record if it is unchanged on the server. Returns false when it isn't.
+    private func save(_ record: CKRecord) async throws -> Bool {
+        do {
+            let result = try await database.modifyRecords(saving: [record], deleting: [], savePolicy: .ifServerRecordUnchanged)
+            return try Self.saved(result.saveResults[record.recordID].map { $0.map { _ in } })
+        } catch let ck as CKError where ck.code == .serverRecordChanged {
+            return false
+        }
+    }
+
+    /// A save can succeed as a whole while the record in it failed, so its own result decides.
+    static func saved(_ result: Result<Void, Error>?) throws -> Bool {
+        switch result {
+        case .success: return true
+        case .failure(let error as CKError) where error.code == .serverRecordChanged: return false
+        case .failure(let error): throw error
+        case nil: throw CompanionSyncError.unavailable
+        }
+    }
 
     /// Deletes records and reports a record that couldn't be deleted; one already gone is fine.
     private func delete(_ ids: [CKRecord.ID]) async throws {
@@ -175,6 +229,7 @@ public actor CompanionCloudStore: CompanionSource {
     }
 
     static func map(_ error: Error) -> CompanionSyncError {
+        if let error = error as? CompanionSyncError { return error }
         guard let ck = error as? CKError else { return .unavailable }
         switch ck.code {
         case .notAuthenticated, .permissionFailure, .managedAccountRestricted, .accountTemporarilyUnavailable:

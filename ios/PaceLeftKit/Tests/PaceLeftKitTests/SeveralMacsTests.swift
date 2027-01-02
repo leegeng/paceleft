@@ -76,7 +76,7 @@ struct SeveralMacsTests {
     @Test func aFarFutureObservationIsRefused() async throws {
         let now = Date()
         func received(_ p: CompanionPayload) throws -> CompanionPayload? {
-            CompanionCloudStore.payload(try p.encoded(), recordName: CompanionCloudStore.recordName(p.source.deviceId, p.provider, p.source.account?.id))
+            CompanionCloudStore.payload(try p.encoded(), recordName: CompanionRecordName.usage(p.source.deviceId, p.provider, p.source.account?.id))
         }
         #expect(try received(base.payload(at: now.addingTimeInterval(660), used: 99, from: laptop)) == nil)
         #expect(try received(base.payload(at: now.addingTimeInterval(540), used: 99, from: laptop)) != nil)
