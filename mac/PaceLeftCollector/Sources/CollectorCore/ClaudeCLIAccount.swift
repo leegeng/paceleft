@@ -28,7 +28,7 @@ public enum ClaudeCLIAccount {
                                environment: [String: String] = ProcessInfo.processInfo.environment,
                                now: Date = Date()) async -> MacAccount? {
         guard let claudePath, (try? store.ensureDirectory()) != nil else { return nil }
-        let url = store.directory.appendingPathComponent("claude-cli-account.json")
+        let url = store.cliAccountURL
         // The folder itself isn't written down, only its hash.
         let key = SubjectHasher(salt: Data("config-dir".utf8)).hash(environment["CLAUDE_CONFIG_DIR"] ?? "")
         let decoder = ObservationStore.decoder()
@@ -37,12 +37,14 @@ public enum ClaudeCLIAccount {
         }
         if let cached = load()[key], (0..<reuse).contains(now.timeIntervalSince(cached.at)) { return cached.account }
         guard let result = try? await CLIProcess.run(claudePath, arguments, in: store.directory, timeout: 5) else { return nil }
-        let account = store.account(AccountIdentity.claudeAuthStatus(result.output))
-        try? store.withLock {
+        let identity = AccountIdentity.claudeAuthStatus(result.output)
+        // One lock for both, so an id made with a salt that was just replaced is never cached.
+        return try? store.withLock {
+            let account = try? identity.map(store.lockedAccount)
             var all = load()
             all[key] = Cached(account: account, at: now)
-            try store.write(ObservationStore.encoder(pretty: true).encode(all), to: url)
+            try? store.write(ObservationStore.encoder(pretty: true).encode(all), to: url)
+            return account
         }
-        return account
     }
 }

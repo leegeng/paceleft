@@ -95,21 +95,20 @@ final class MenuBarModel {
 
     /// The user's iCloud private database. nil when the build has no iCloud container.
     let cloud = CompanionCloudStore.fromBundle()
-    private(set) var sync: SyncState = .idle
-    /// Accounts (`Item.id`) whose values go to the iPhone. Chosen one by one; new ones start off.
-    private(set) var sendItems = Set(UserDefaults.standard.stringArray(forKey: sendItemsKey) ?? []) {
-        didSet { UserDefaults.standard.set(sendItems.sorted(), forKey: Self.sendItemsKey) }
+    /// What is sent, and its state. nil like `cloud`.
+    private let phone: PhoneSync?
+    var sync: SyncState {
+        switch phone?.state {
+        case nil: .notConfigured
+        case .idle: .idle
+        case .sending: .sending
+        case .failed(let error): .failed(error.message)
+        }
     }
-    /// Turned off, but the value is still in iCloud (e.g. offline). Kept until it is deleted.
-    private var removals = Set(UserDefaults.standard.stringArray(forKey: removalsKey) ?? []) {
-        didSet { UserDefaults.standard.set(removals.sorted(), forKey: Self.removalsKey) }
-    }
+    /// Accounts (`Item.id`) whose values go to the iPhone.
+    var sendItems: Set<String> { phone?.sendItems ?? [] }
     /// When each account's latest observation was last written to iCloud.
-    private(set) var lastSent: [String: Date] = [:]
-    private var sentIds: [String: UUID] = [:]
-    private var retryAfter = Date.distantPast
-    private static let sendItemsKey = "sendItems"
-    private static let removalsKey = "sendItemRemovals"
+    var lastSent: [String: Date] { phone?.lastSent ?? [:] }
     private static let deviceIdKey = "macDeviceId"
 
     /// This Mac as the iPhone sees it: a random id made here once, and the Mac's name from
@@ -126,13 +125,18 @@ final class MenuBarModel {
     }
 
     init() {
+        phone = cloud.map { [store] in PhoneSync(cloud: $0, store: store, source: { Self.macSource }) }
         installer = ClaudeStatusLineInstaller(store: store)
         // Only inside PaceLeft.app: a `swift run` build would otherwise point Claude Code at a
         // collector in the build folder, which goes away on the next clean.
         bundledCollector = Bundle.main.bundleURL.pathExtension == "app"
             ? Bundle.main.url(forAuxiliaryExecutable: "paceleft-collector")?.resolvingSymlinksInPath().path
             : nil
-        if cloud == nil { sync = .notConfigured }
+        phone?.onSaltChange = { [weak self] in
+            Task { await self?.readCodex() }
+            Task { await self?.readClaude() }
+            Task { await self?.readGrok() }
+        }
         reload()
         start()
     }
@@ -149,25 +153,16 @@ final class MenuBarModel {
         statusLine = installer.state()
         statusLineReplaced = installer.wasReplaced()
         launchAtLogin = isBundled && SMAppService.mainApp.status == .enabled
-        Task { await sendIfNeeded() }
+        Task { await phone?.sendIfNeeded() }
     }
 
     func isSent(_ item: Item) -> Bool { sendItems.contains(item.id) }
 
     /// Turning an account off also takes its value out of iCloud, so the iPhone can tell it stopped.
     func setSent(_ item: Item, _ on: Bool) {
-        guard cloud != nil else { return }
-        sentIds[item.id] = nil
-        lastSent[item.id] = nil
-        if on {
-            sendItems.insert(item.id)
-            removals.remove(item.id)
-        } else {
-            sendItems.remove(item.id)
-            removals.insert(item.id)
-        }
-        retryAfter = .distantPast
-        Task { await sendIfNeeded() }
+        guard let phone else { return }
+        phone.setSent(item.id, on)
+        Task { await phone.sendIfNeeded() }
     }
 
     /// Takes an account that is no longer used here off the list, and out of iCloud.
@@ -177,56 +172,12 @@ final class MenuBarModel {
         reload()
     }
 
-    /// Writes observations that changed since the last send, for accounts that are on, and deletes
-    /// those turned off. Only plan, windows, observation time and the masked account leave the Mac
-    /// (`CompanionPayload`). A failure waits 5 minutes before trying again.
-    func sendIfNeeded() async {
-        guard let cloud, sync == .idle || isFailed, Date() >= retryAfter else { return }
-        func pending() -> [Item] {
-            items.filter { sendItems.contains($0.id) && sentIds[$0.id] != $0.snapshot.id && !$0.snapshot.windows.isEmpty }
-        }
-        guard !pending().isEmpty || !removals.isEmpty else { return }
-        sync = .sending
-        var source = Self.macSource
-        do {
-            // Looked up again each time: a switch may change while one is being sent.
-            while let slot = removals.first {
-                let parts = slot.split(separator: ".", maxSplits: 1).map(String.init)
-                if let provider = parts.first.flatMap(Provider.init(rawValue:)) {
-                    try await cloud.delete(device: source.deviceId, provider: provider, accountId: parts.count > 1 ? parts[1] : nil)
-                }
-                if sendItems.contains(slot) { sentIds[slot] = nil }
-                removals.remove(slot)
-            }
-            while let item = pending().first {
-                source.account = item.account
-                _ = try await cloud.upload(CompanionPayload(item.snapshot, source: source))
-                guard sendItems.contains(item.id) else {
-                    removals.insert(item.id) // turned off meanwhile; deleted on the next pass
-                    continue
-                }
-                sentIds[item.id] = item.snapshot.id
-                lastSent[item.id] = Date()
-            }
-            sync = .idle
-        } catch {
-            retryAfter = Date().addingTimeInterval(300)
-            sync = .failed(error.safeError.message)
-        }
-    }
-
-    private var isFailed: Bool { if case .failed = sync { true } else { false } }
-
-    /// Deletes everything this Mac stored in iCloud and turns every account off, so nothing is
-    /// uploaded again. The iPhone keeps its own history and last values.
+    /// Deletes everything this Mac stored in iCloud and turns every account off. The iPhone keeps its
+    /// own history and last values.
     func deleteFromICloud() async -> String {
-        guard let cloud else { return "" }
-        sendItems = []
-        sentIds = [:]
-        lastSent = [:]
+        guard let phone else { return "" }
         do {
-            try await cloud.deleteAll(device: Self.macSource.deviceId)
-            removals = []
+            try await phone.deleteAll()
             return T("Deleted this Mac's data from iCloud and stopped sending. The iPhone keeps its history.",
                      "이 Mac이 iCloud에 올린 데이터를 지우고 보내기를 껐습니다. iPhone의 기록은 남습니다.")
         } catch {

@@ -39,11 +39,13 @@ public struct ObservationStore: Sendable {
 
     var accountsURL: URL { directory.appendingPathComponent("accounts.json") }
     var saltURL: URL { directory.appendingPathComponent("account-salt") }
+    var movesURL: URL { directory.appendingPathComponent("account-moves.json") }
+    var cliAccountURL: URL { directory.appendingPathComponent("claude-cli-account.json") }
 
     /// Account id of a snapshot whose account couldn't be told.
     public static let unknownAccount = "local"
 
-    /// Builds the snapshot a companion source stores. The account id is this Mac's salted hash (or
+    /// Builds the snapshot a companion source stores. The account id is a salted hash (or
     /// the fixed unknown slot), never an id the provider returned.
     public static func snapshot(_ provider: Provider, _ usage: NormalizedUsage, at date: Date,
                                 account: MacAccount? = nil) -> UsageSnapshot {
@@ -61,38 +63,125 @@ public struct ObservationStore: Sendable {
     /// Turns what a provider said about the account into what may be stored, and remembers its label.
     public func account(_ identity: AccountIdentity?) -> MacAccount? {
         guard let identity, (try? ensureDirectory()) != nil else { return nil }
-        return try? withLock {
-            let salt: Data
-            if let existing = try? Data(contentsOf: saltURL), existing.count == 32 {
-                salt = existing
-            } else {
-                salt = Data((0..<32).map { _ in UInt8.random(in: .min ... .max) })
-                try write(salt, to: saltURL)
+        return try? withLock { try lockedAccount(identity) }
+    }
+
+    /// `account(_:)` for a caller that holds the lock.
+    func lockedAccount(_ identity: AccountIdentity) throws -> MacAccount {
+        let account = identity.account(SubjectHasher(salt: try lockedSalt()))
+        if var moves = try? loadMoves(), !moves.retiredSalts.isEmpty {
+            let before = moves
+            moves.observe(identity, id: account.id)
+            // First the moves: from here on every read uses the new id, whether or not the rest is written.
+            if moves != before { try write(Self.encoder(pretty: true).encode(moves), to: movesURL) }
+            let stored = rawLatest(), values = current()
+            if stored != values.latest {
+                try write(Self.encoder(pretty: true).encode(values.latest), to: latestURL)
+                try write(Self.encoder(pretty: true).encode(values.origins), to: originsURL)
             }
-            let account = identity.account(SubjectHasher(salt: salt))
-            var labels = accountLabels()
-            if labels[account.id] != account.label {
-                labels[account.id] = account.label
-                try write(Self.encoder(pretty: true).encode(labels), to: accountsURL)
-            }
-            return account
         }
+        var labels = accountLabels()
+        labels[account.id] = account.label
+        if labels != rawLabels() { try write(Self.encoder(pretty: true).encode(labels), to: accountsURL) }
+        return account
     }
 
     /// The account of a stored snapshot; nil when it wasn't known.
     public func account(of snapshot: UsageSnapshot) -> MacAccount? {
-        snapshot.accountId == Self.unknownAccount ? nil
-            : MacAccount(id: snapshot.accountId, label: accountLabels()[snapshot.accountId])
+        guard snapshot.accountId != Self.unknownAccount else { return nil }
+        let id = readMoves().resolve(snapshot.provider, snapshot.accountId)
+        return MacAccount(id: id, label: accountLabels()[id])
+    }
+
+    private func rawLabels() -> [String: String] {
+        (try? Data(contentsOf: accountsURL)).flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
     }
 
     private func accountLabels() -> [String: String] {
-        (try? Data(contentsOf: accountsURL)).flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+        var labels = rawLabels()
+        for move in readMoves().moves {
+            guard let label = labels.removeValue(forKey: move.from) else { continue }
+            if labels[move.to] == nil { labels[move.to] = label }
+        }
+        return labels
+    }
+
+    // MARK: Salt
+
+    /// The salt this Mac hashes accounts with, made now if there is none.
+    public func localSalt() throws -> Data {
+        try ensureDirectory()
+        return try withLock { try lockedSalt() }
+    }
+
+    private func storedSalt() throws -> Data? {
+        // Unreadable isn't missing: replacing the salt would change every account's id.
+        guard FileManager.default.fileExists(atPath: saltURL.path) else { return nil }
+        let salt = try Data(contentsOf: saltURL)
+        return salt.count == SharedSalt.length ? salt : nil
+    }
+
+    private func lockedSalt() throws -> Data {
+        if let salt = try storedSalt() { return salt }
+        let salt = Data((0..<SharedSalt.length).map { _ in UInt8.random(in: .min ... .max) })
+        try write(salt, to: saltURL)
+        return salt
+    }
+
+    /// Hashes accounts with `salt` from now on, here and in the status line's process. Returns false
+    /// when this Mac already does. Keeps the old salt so that accounts can move (`AccountMoves`), after
+    /// copying everything that can change to `backups/`, with `extra` files from the caller.
+    public func adoptSalt(_ salt: Data, backingUp extra: [String: Data] = [:], now: Date = Date()) throws -> Bool {
+        guard salt.count == SharedSalt.length else { throw CocoaError(.coderInvalidValue) }
+        try ensureDirectory()
+        return try withLock(required: true) {
+            let old = try storedSalt()
+            guard old != salt else { return false }
+            if let old {
+                var moves = try loadMoves()
+                try backUp(extra, now: now)
+                moves.retire(old, for: salt, used: Set(rawLabels().keys)
+                    .union(rawLatest().values.map(\.accountId)).union(rawHistory().map(\.accountId))
+                    .subtracting([Self.unknownAccount]))
+                // Before the salt: cut short between the two, this runs again with nothing lost.
+                try write(Self.encoder(pretty: true).encode(moves), to: movesURL)
+            }
+            // Holds ids made with the old salt.
+            if FileManager.default.fileExists(atPath: cliAccountURL.path) { try FileManager.default.removeItem(at: cliAccountURL) }
+            try write(salt, to: saltURL)
+            return true
+        }
+    }
+
+    private func backUp(_ extra: [String: Data], now: Date) throws {
+        let folder = directory.appendingPathComponent("backups", isDirectory: true)
+            .appendingPathComponent("accounts-\(Int(now.timeIntervalSince1970))-\(UUID().uuidString.prefix(8))", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        for url in [saltURL, movesURL, latestURL, originsURL, accountsURL, historyURL] where FileManager.default.fileExists(atPath: url.path) {
+            try FileManager.default.copyItem(at: url, to: folder.appendingPathComponent(url.lastPathComponent))
+        }
+        for (name, data) in extra { try write(data, to: folder.appendingPathComponent(name)) }
+    }
+
+    // MARK: Moved accounts
+
+    private func loadMoves() throws -> AccountMoves {
+        guard FileManager.default.fileExists(atPath: movesURL.path) else { return AccountMoves() }
+        return try Self.decoder().decode(AccountMoves.self, from: Data(contentsOf: movesURL))
+    }
+
+    func readMoves() -> AccountMoves { (try? loadMoves()) ?? AccountMoves() }
+
+    /// Slots whose account has a new id → the slot it has now.
+    func movedSlots() -> [String: String] {
+        Dictionary(readMoves().moves.map { ("\($0.provider.rawValue).\($0.from)", "\($0.provider.rawValue).\($0.to)") },
+                   uniquingKeysWith: { a, _ in a })
     }
 
     /// Drops an account's latest values (history stays). It comes back with its next observation.
     public func forget(slot: String) throws {
         try withLock {
-            var latest = try loadLatest(), origins = loadOrigins()
+            var (latest, origins) = current()
             latest[slot] = nil
             origins[slot] = nil
             try write(Self.encoder(pretty: true).encode(latest), to: latestURL)
@@ -111,17 +200,28 @@ public struct ObservationStore: Sendable {
     public func record(_ snapshot: UsageSnapshot, origin: ObservationOrigin? = nil) throws -> RecordResult {
         try ensureDirectory()
         return try withLock {
-            var latest = try loadLatest()
+            var snapshot = snapshot
+            if var moves = try? loadMoves() {
+                // The account may have moved between telling it and now.
+                snapshot.accountId = moves.resolve(snapshot.provider, snapshot.accountId)
+                if moves.isStale(snapshot.provider, snapshot.accountId) {
+                    // Told just before the salt changed. Kept in history, which follows the account once
+                    // it is observed again; the latest values don't go back to an old id.
+                    if moves.used.insert(snapshot.accountId).inserted {
+                        try write(Self.encoder(pretty: true).encode(moves), to: movesURL)
+                    }
+                    try appendHistory(snapshot)
+                    return .recorded(historyAppended: true)
+                }
+            }
+            var (latest, origins) = current()
             let slot = Self.slot(snapshot)
             let previous = latest[slot]
             if let previous, previous.fetchedAt > snapshot.fetchedAt {
-                var line = try Self.encoder(pretty: false).encode(snapshot)
-                line.append(0x0A)
-                try append(line, to: historyURL)
+                try appendHistory(snapshot)
                 return .recorded(historyAppended: true)
             }
             latest[slot] = snapshot
-            var origins = loadOrigins()
             // Once an account is known, older values that could be any account's are not shown.
             let unknown = snapshot.provider.rawValue
             if slot != unknown, let old = latest[unknown], old.fetchedAt <= snapshot.fetchedAt {
@@ -137,22 +237,35 @@ public struct ObservationStore: Sendable {
             guard changed || stale || !FileManager.default.fileExists(atPath: historyURL.path) else {
                 return .recorded(historyAppended: false)
             }
-            var line = try Self.encoder(pretty: false).encode(snapshot)
-            line.append(0x0A)
-            try append(line, to: historyURL)
+            try appendHistory(snapshot)
             return .recorded(historyAppended: true)
         }
     }
 
-    public func loadLatest() throws -> [String: UsageSnapshot] {
+    public func loadLatest() throws -> [String: UsageSnapshot] { current().latest }
+
+    /// Which source each account's latest observation came from (nil when unknown).
+    public func loadOrigins() -> [String: String] { current().origins }
+
+    private func rawLatest() -> [String: UsageSnapshot] {
         guard let data = try? Data(contentsOf: latestURL) else { return [:] }
         return (try? Self.decoder().decode([String: UsageSnapshot].self, from: data)) ?? [:]
     }
 
-    /// Which source each account's latest observation came from (nil when unknown).
-    public func loadOrigins() -> [String: String] {
-        guard let data = try? Data(contentsOf: originsURL) else { return [:] }
-        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    /// The latest values and their origins, under each account's current id. Where values are stored
+    /// under both an old and the current id, the newer ones count.
+    private func current() -> (latest: [String: UsageSnapshot], origins: [String: String]) {
+        var latest = rawLatest()
+        var origins = (try? Data(contentsOf: originsURL)).flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+        for (old, new) in movedSlots() {
+            let origin = origins.removeValue(forKey: old)
+            guard var snapshot = latest.removeValue(forKey: old) else { continue }
+            if let there = latest[new], there.fetchedAt >= snapshot.fetchedAt { continue }
+            snapshot.accountId = String(new.dropFirst(snapshot.provider.rawValue.count + 1))
+            latest[new] = snapshot
+            origins[new] = origin
+        }
+        return (latest, origins)
     }
 
     public func origin(slot: String) -> ObservationOrigin? {
@@ -169,7 +282,17 @@ public struct ObservationStore: Sendable {
         try loadLatest().values.filter { $0.provider == provider }.max { $0.fetchedAt < $1.fetchedAt }
     }
 
+    /// Every stored observation, under each account's current id. The file itself is never rewritten.
     public func history() throws -> [UsageSnapshot] {
+        let moves = readMoves()
+        return rawHistory().map {
+            var snapshot = $0
+            snapshot.accountId = moves.resolve($0.provider, $0.accountId)
+            return snapshot
+        }
+    }
+
+    private func rawHistory() -> [UsageSnapshot] {
         guard let data = try? Data(contentsOf: historyURL) else { return [] }
         let decoder = Self.decoder()
         return data.split(separator: 0x0A).compactMap { try? decoder.decode(UsageSnapshot.self, from: Data($0)) }
@@ -209,6 +332,12 @@ public struct ObservationStore: Sendable {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
     }
 
+    private func appendHistory(_ snapshot: UsageSnapshot) throws {
+        var line = try Self.encoder(pretty: false).encode(snapshot)
+        line.append(0x0A)
+        try append(line, to: historyURL)
+    }
+
     func append(_ data: Data, to url: URL) throws {
         if !FileManager.default.fileExists(atPath: url.path) {
             FileManager.default.createFile(atPath: url.path, contents: nil, attributes: [.posixPermissions: 0o600])
@@ -219,12 +348,20 @@ public struct ObservationStore: Sendable {
         try handle.write(contentsOf: data)
     }
 
-    /// Several Claude Code sessions can run the status line at once; serialize writers.
-    func withLock<T>(_ body: () throws -> T) throws -> T {
+    /// Several Claude Code sessions can run the status line at once, next to the app; serialize writers.
+    /// Not reentrant. With `required`, fails instead of running without the lock.
+    func withLock<T>(required: Bool = false, _ body: () throws -> T) throws -> T {
         let fd = open(lockURL.path, O_CREAT | O_RDWR, 0o600)
-        guard fd >= 0 else { return try body() }
+        guard fd >= 0 else {
+            if required { throw CocoaError(.fileLocking) }
+            return try body()
+        }
         defer { close(fd) }
-        flock(fd, LOCK_EX)
+        while flock(fd, LOCK_EX) != 0 {
+            if errno == EINTR { continue }
+            if required { throw CocoaError(.fileLocking) }
+            break
+        }
         defer { flock(fd, LOCK_UN) }
         return try body()
     }
